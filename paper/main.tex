@@ -24,6 +24,9 @@
 \vspace{-1.4em}
 \begin{abstract}
 Let $\alpha$ be a Pisot number. If a nonreal conjugate has largest modulus among the conjugates other than $\alpha$, we prove that $\fl{\alpha^{3^j}}$ is composite for infinitely many positive integers $j$. This extends a theorem of Lavi for cubic Pisot numbers. Eventual primality would force the integer parts to be congruent to $\pm1$ modulo $9$, fixing the correction to the trace. The triple-angle recurrence gives two subsequences on which the dominant pair forces opposite corrections despite the smaller conjugates. Under the same hypothesis on the nonreal conjugate, if the minimal polynomial has degree $d$ and reduces to $X^d$ modulo an integer $A\ge2$, the floors take each of the residues $0,-1$ modulo $A^{\fl{3^j/d}}$ infinitely often. For arbitrary Pisot numbers we also give a sufficient condition, in terms of trace parity and a $3$-adic limit, for the integer parts to be composite along an arithmetic progression of indices. The theorems, corollaries and conclusions of the examples are formalized in Lean.
+\par\smallskip
+{\footnotesize\noindent\textit{2020 Mathematics Subject Classification.} 11R06, 11A51, 11B50.\par
+\noindent\textit{Keywords.} Pisot numbers, composite integers, power traces, $3$-adic limits.\par}
 \end{abstract}
 
 \section{The question}
@@ -289,11 +292,11 @@ For any finite set of primes, choose $A$ divisible by $6$ and by every prime in 
 \section*{Formal verification}
 The Lean 4.35.0 sources, pinned mathlib revision and build instructions are at
 \url{https://github.com/ixixi/pisot-composite-floors}.
-The proofs are in the \code{PisotFloors} namespace.
+The links below point to revision \code{9770bd6} of the proofs in the \code{PisotFloors} namespace.
 
 The declaration \href{\repo/blob/\revision/PisotFloors/Main.lean}{\code{pisot\_composite}}
 proves Theorem~\ref{thm} using the trace modulo $9$ and the oscillation of the dominant pair.
-In \href{\repo/blob/\revision/PisotFloors/Family.lean}{\code{Family.lean}}, \code{Pisot.\allowbreak power\_\allowbreak dvd\_trace} and \code{Pisot.\allowbreak power\_\allowbreak choices} prove Theorem~\ref{powers}.
+In \href{\repo/blob/\revision/PisotFloors/Family.lean}{\code{Family.lean}}, \code{Pisot.\allowbreak power\_\allowbreak dvd\_trace} and \code{Pisot.\allowbreak power\_\allowbreak choices} prove the trace divisibility and the two recurring congruences of Theorem~\ref{powers}, respectively.
 The declaration \href{\repo/blob/\revision/PisotFloors/Criterion.lean}{\code{pisot\_\allowbreak progression\_\allowbreak criterion}}
 proves the $3$-adic limit and the restrictions on trace parity in Theorem~\ref{ap}.
 

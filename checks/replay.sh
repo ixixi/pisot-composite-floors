@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run after building PisotFloors and PisotReview.Challenge.
+# Run after building PisotFloors, PisotReview.Challenge and PisotReview.Solution.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d "${TMPDIR:-/tmp}/compare.XXXXXXXX")
@@ -11,9 +11,9 @@ targets=(Quot Quot.mk Quot.lift Quot.ind PisotFloors.pisot_composite
   Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String
   String.mk Char optParam autoParam semiOutParam outParam)
 for side in Challenge Solution; do
-  module=PisotFloors.Main
+  module=PisotReview.Solution
   if [ "$side" = Challenge ]; then module=PisotReview.Challenge; fi
-  lake env leanexport "$module" -- "${targets[@]}" > "$work/$side.ndjson"
+  lake env leanexport "$module" -- PisotFloors.growing_moduli "${targets[@]}" > "$work/$side.ndjson"
 done
 lake comparator --challenge-from-export="$work/Challenge.ndjson" \
   --solution-from-export="$work/Solution.ndjson"

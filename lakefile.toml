@@ -15,4 +15,4 @@ name = "PisotFloors"
 
 [[lean_lib]]
 name = "PisotReview"
-roots = ["PisotReview.Challenge"]
+roots = ["PisotReview.Challenge", "PisotReview.Solution"]

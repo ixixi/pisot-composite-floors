@@ -80,14 +80,16 @@ diff -u checks/axioms.txt audit.txt
 
 The expected diff is empty. [Verify.lean](checks/Verify.lean) also checks the expanded conclusions of Theorem 4.1 and Corollaries 4.2 and 5.1. All 56 audited declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The library and its default build contain no proof placeholders.
 
-The optional comparison for Theorem 1.1 on Linux with bubblewrap uses a [separate statement](PisotReview/Challenge.lean). It has one deliberate placeholder. The solution never imports that module.
+The [Comparator configuration](comparator.json) checks `PisotFloors.pisot_composite` (Theorem 1.1) and `PisotFloors.growing_moduli` (the two recurring residues in Theorem 1.2). The separate [statements](PisotReview/Challenge.lean) import only mathlib and have two intentional proof placeholders. The [solution](PisotReview/Solution.lean) never imports the statement file. The divisibility of the trace in Theorem 1.2 is proved separately by [`Pisot.power_dvd_trace`](PisotFloors/Family.lean) without the dominance hypothesis.
+
+After the build, run the optional comparison on Linux with bubblewrap.
 
 ```bash
-lake build PisotReview.Challenge PisotFloors.Main
-bash checks/replay.sh
+lake build PisotReview.Challenge PisotReview.Solution
+lake comparator
 ```
 
-The [replay script](checks/replay.sh) writes exports to a fresh directory under `TMPDIR` and prints its path. Comparator checks the separate statement and permitted axioms for Theorem 1.1. The Lean kernel rechecks its proof. The script runs con-ron on that solution and then on a larger export covering the progression criterion, corollaries and examples. The [record](checks/replay.txt) includes the export hashes for this run.
+The [earlier replay record](checks/replay.txt) documents the original comparison of Theorem 1.1 and the separate extended proof export.
 
 ## Provenance
 

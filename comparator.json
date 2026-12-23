@@ -1,6 +1,13 @@
 {
   "challenge_module": "PisotReview.Challenge",
-  "solution_module": "PisotFloors.Main",
-  "theorem_names": ["PisotFloors.pisot_composite"],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+  "solution_module": "PisotReview.Solution",
+  "theorem_names": [
+    "PisotFloors.pisot_composite",
+    "PisotFloors.growing_moduli"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
 }
