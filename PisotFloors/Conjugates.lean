@@ -34,7 +34,7 @@ private theorem two_factors (f : K →ₐ[ℚ] ℂ) (S : Finset K) {A y : K}
     (hs x (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).2
       (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).1).le
 
-/-- Move one member of the dominant pair to the Pisot number. A second
+/-- Move any nonreal conjugate to the Pisot number. A second
 pair of the same modulus would then have product of modulus less than one. -/
 theorem conjugate_gap (f : K →ₐ[ℚ] ℂ) (S : Finset K) {A z w : K}
     (hA : A ∈ S) (hbig : 1 < ‖f A‖)
@@ -42,10 +42,9 @@ theorem conjugate_gap (f : K →ₐ[ℚ] ℂ) (S : Finset K) {A z w : K}
     (hp : ∃ t : ℤ, (t:K) = ∏ x ∈ S, x) (hn : ∀ x ∈ S, x ≠ 0)
     (hc : ∀ x ∈ S, ∃ y ∈ S, f y = conj (f x))
     (hw : w ∈ S) (hwz : f w = conj (f z)) (hne : w ≠ z)
-    (hm : ∀ x ∈ S, x ≠ A → ‖f x‖ ≤ ‖f z‖)
     (σ : Gal(K/ℚ)) (hσ : σ z = A) (hS : ∀ x ∈ S, σ x ∈ S) :
     (∀ n : ℕ, 0 < n → conj (f z ^ n) ≠ f z ^ n) ∧
-    ∀ x ∈ S, x ≠ A → x ≠ z → x ≠ w → ‖f x‖ < ‖f z‖ := by
+    ∀ x ∈ S, x ≠ z → x ≠ w → ‖f x‖ ≠ ‖f z‖ := by
   have hsmall (x : K) (hx : x ∈ S) (hxz : x ≠ z) : ‖f (σ x)‖ < 1 :=
     hs _ (hS x hx) (by rw [← hσ]; exact σ.injective.ne hxz)
   constructor
@@ -54,9 +53,7 @@ theorem conjugate_gap (f : K →ₐ[ℚ] ℂ) (S : Finset K) {A z w : K}
     have e := congrArg (fun x => ‖f (σ x)‖) (f.injective h)
     simp only [map_pow, hσ, norm_pow] at e
     exact (pow_lt_pow_left₀ ((hsmall w hw hne).trans hbig) (norm_nonneg _) hpos.ne').ne e
-  intro x hx hnA hxz hxw
-  refine (hm x hx hnA).lt_of_ne ?_
-  intro he
+  intro x hx hxz hxw he
   obtain ⟨y,hy,hyx⟩ := hc x hx
   have hyz : y ≠ z := by
     intro h

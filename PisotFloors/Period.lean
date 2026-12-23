@@ -33,7 +33,7 @@ private theorem val_bound {q d : ℕ} (hq : 1 < q) (hne : ¬ 3 ∣ q)
   rw [one_pow, ← pow_mul] at h
   omega
 
-private theorem period_of_val {m j : ℕ} (hm : 0 < m) (hj : padicValNat 3 m ≤ j) :
+theorem period_of_val {m j : ℕ} (hm : 0 < m) (hj : padicValNat 3 m ≤ j) :
     ∃ L : ℕ, 0 < L ∧ ∀ b : ℕ, 3 ^ (j + L*b) ≡ 3 ^ j [MOD m] := by
   let a := 3 ^ padicValNat 3 m
   let n := m / a

@@ -1,6 +1,8 @@
 # Composite integer parts of Pisot powers with dominant nonreal conjugates
 
-**Theorem** ([Lean statement and proof](PisotFloors/Main.lean)). Let $a>1$ be a real algebraic integer. Suppose that all its other conjugates over $\mathbb Q$ have modulus less than one, and that some nonreal conjugate attains the largest modulus among them. Then
+## Infinitely many composite floors
+
+**Theorem 1.1** ([Lean statement and proof](PisotFloors/Main.lean)). Let $a>1$ be a real algebraic integer. Suppose that all its other conjugates over $\mathbb Q$ have modulus less than one, and that some nonreal conjugate attains the largest modulus among them. Then
 
 $$
 \left\{j\ge1 : \left\lfloor a^{3^j}\right\rfloor \text{ is composite}\right\}
@@ -11,9 +13,35 @@ A composite integer is greater than one and is not prime. The assumption singles
 
 [Lavi, Theorem 1.3](https://hexagonmath.org/pdf/2611.01289v1#page=2) proves the case of a cubic Pisot number with a nonreal pair. The theorem here has no degree bound. The totally real case of [Saito, Problem 1.1](https://arxiv.org/pdf/2504.14968v1#page=1) lies outside its hypotheses.
 
-## Reading the proof
+## Composite floors on an arithmetic progression
 
-The main declaration is `PisotFloors.pisot_composite`. Its only assumptions are the four stated conditions. The [audit](checks/axioms.txt) includes the definition of `IsConjRoot` and the exact type. All the exponents are natural numbers.
+**Theorem 4.1** ([`pisot_progression_criterion`](PisotFloors/Criterion.lean)). Let $a$ be any Pisot number. Write $F_j=\lfloor a^{3^j}\rfloor$, let $t_j$ be the sum of $x^{3^j}$ over all conjugates $x$ including $a$, and set $c_j=1-(t_j\bmod 2)$. Then $t_j-c_j$ is the odd member of $\{t_j,t_j-1\}$. The limit $\tau=\lim_j t_j$ exists in the 3-adic integers and depends only on the minimal polynomial modulo 3.
+
+A **composite progression** has $F_{j+Lr}$ composite for all sufficiently large $r$, with fixed positive integers $j,L$. If no such progression exists, there are fixed $h\in\{0,1\}$ and $e\in\{-1,1\}$ such that
+
+$$
+c_j=h\quad\text{for all sufficiently large }j,\qquad \tau=h+e.
+$$
+
+If the floors are eventually prime, then $F_j=t_j-h$ eventually. The distinction between this correction and the parity choice matters when the floor is even.
+
+**Corollary 4.2** gives two sufficient conditions for a composite progression. The first is $t_1\bmod 9\in\{3,4,5,6,7\}$. The second applies when a unique real proper conjugate $b$ dominates all the others. It requires $\tau-\mathbf 1_{b>0}\notin\{-1,1\}$. The declarations are `Pisot.progression_mod_nine` and `Pisot.progression_real`.
+
+## Applications
+
+The statements below include the existence of the Pisot root and the identification of its minimal polynomial. All declaration names are relative to `PisotFloors`.
+
+| Polynomial | Lean declarations | Conclusion |
+|---|---|---|
+| $X^3-3X^2+1$ | [`totally_real_cubic`, `cubic_conjugates`](PisotFloors/Cubics.lean) | All roots are real and $t_1=24$ gives a composite progression. |
+| $X^3-BX^2+2$, $B\ge8$, $B\equiv2\pmod6$ | [`cubic_mod_twenty_seven`, `cubic_parity`](PisotFloors/Cubics.lean) | The first trace is 2 modulo 9. The next is 20 modulo 27, which gives a composite progression. |
+| $X^d-\sum_{i=0}^{d-1}X^i$, $d\ge3$ | [`multinacci`](PisotFloors/Multinacci.lean) | $t_1=7$ gives a composite progression in every degree in the family. |
+| $X^4-2X^3-X-1$ | [`parity_obstruction`, `quartic_conjugates`](PisotFloors/Quartic.lean) | $\tau=2$ and $c_j=0$ for $j\ge1$ give a composite progression. The nonreal pair dominates. |
+| $X^d-2AX^{d-1}-A$, $d\ge3$, $A$ a positive multiple of 6 | [`sparse_family`, `sparse_avoidance`](PisotFloors/Family.lean) | Corollary 5.1 gives infinitely many even composite floors, although $c_j=1$, $\tau=0$ and the odd candidate avoids every prime divisor of $A$. |
+
+## Reading the proofs
+
+The declaration for Theorem 1.1 is `PisotFloors.pisot_composite`. Its only assumptions are the four stated conditions. The [audit](checks/axioms.txt) includes the definition of `IsConjRoot` and the exact type. All the exponents are natural numbers.
 
 | File | Step |
 |---|---|
@@ -21,9 +49,12 @@ The main declaration is `PisotFloors.pisot_composite`. Its only assumptions are 
 | [TraceModNine](PisotFloors/TraceModNine.lean) | An identity for two successive cubings gives a constant trace modulo 9 from the first step. |
 | [Reduction](PisotFloors/Reduction.lean) and [Period](PisotFloors/Period.lean) | Reduce at a prime of the splitting field and synchronize the exponents for two moduli. |
 | [Trace](PisotFloors/Trace.lean) and [CompositeOften](PisotFloors/CompositeOften.lean) | Eventual prime floors must be congruent to $\pm1$ modulo 9. This forces the same correction at every late step. |
-| [Conjugates](PisotFloors/Conjugates.lean) | A Galois automorphism and the integer norm separate the largest pair from the other proper conjugates. |
+| [Conjugates](PisotFloors/Conjugates.lean) | A Galois automorphism and the integer norm separate each nonreal conjugate pair in modulus from all other conjugates. |
 | [Dynamics](PisotFloors/Dynamics.lean) and [Dominance](PisotFloors/Dominance.lean) | Under cubing, the normalized real parts exceed $1/16$ and fall below $-1/16$ arbitrarily late. This suffices for both signs of the full trace error. |
-| [Main](PisotFloors/Main.lean) | Construct the splitting field, identify its roots in the complex plane and combine the arguments. |
+| [Orbit](PisotFloors/Orbit.lean) and [Main](PisotFloors/Main.lean) | Identify the splitting field roots in the complex plane, prove that the integer trace equals the exact sum and deduce Theorem 1.1. |
+| [CubeLift](PisotFloors/CubeLift.lean), [PadicTrace](PisotFloors/PadicTrace.lean) and [TraceModel](PisotFloors/TraceModel.lean) | Cubing the roots gains one power of 3 in a coefficient congruence. Root multisets allow lifts with repeated roots. |
+| [Progressions](PisotFloors/Progressions.lean) and [Criterion](PisotFloors/Criterion.lean) | Simultaneous returns modulo 2 and a prime divisor of the odd candidate yield Theorem 4.1 and both tests. |
+| [RootTest](PisotFloors/RootTest.lean), [Newton](PisotFloors/Newton.lean) and [SparseRoots](PisotFloors/SparseRoots.lean) | Prove the dichotomy for proper conjugates, identify minimal polynomials and compute traces for the applications. |
 
 ## Reproduce the checks
 
@@ -37,16 +68,16 @@ lake env lean checks/Verify.lean > audit.txt
 diff -u checks/axioms.txt audit.txt
 ```
 
-The expected diff is empty. The main theorem uses only `propext`, `Classical.choice` and `Quot.sound`. The library and its default build contain no proof placeholders.
+The expected diff is empty. [Verify.lean](checks/Verify.lean) also checks the expanded conclusions of Theorem 4.1 and Corollaries 4.2 and 5.1. All 53 audited declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The library and its default build contain no proof placeholders.
 
-The optional comparison on Linux with bubblewrap uses a [separate statement](PisotReview/Challenge.lean). It has one deliberate placeholder. The solution never imports that module.
+The optional comparison for Theorem 1.1 on Linux with bubblewrap uses a [separate statement](PisotReview/Challenge.lean). It has one deliberate placeholder. The solution never imports that module.
 
 ```bash
 lake build PisotReview.Challenge PisotFloors.Main
-lake comparator
+bash checks/replay.sh
 ```
 
-The [local replay](checks/replay.txt) used separate exports for the two modules. Comparator checked the statement and permitted axioms, the Lean kernel checked the proof, and con-ron checked the exported solution. Export hashes describe this run.
+The [replay script](checks/replay.sh) writes exports to a fresh directory under `TMPDIR` and prints its path. Comparator checks the separate statement and permitted axioms for Theorem 1.1. The Lean kernel rechecks its proof. The script runs con-ron on that solution and then on a larger export covering the progression criterion, corollaries and examples. The [record](checks/replay.txt) includes the export hashes for this run.
 
 ## Provenance
 

@@ -22,6 +22,243 @@ PisotFloors.pair_signs.{u_1} {ι : Type u_1} (T : Finset ι) (f : ι → ℂ) {z
   (hn : ∀ (n : ℕ), 0 < n → (starRingEnd ℂ) (z ^ n) ≠ z ^ n) (hT : ∀ i ∈ T, ‖f i‖ < ‖z‖) (s : ℕ → ℝ)
   (hs : ∀ (j : ℕ), s j = (z ^ 3 ^ j + (starRingEnd ℂ) z ^ 3 ^ j + ∑ i ∈ T, f i ^ 3 ^ j).re) (N : ℕ) :
   (∃ j ≥ N, 0 < s j) ∧ ∃ j ≥ N, s j < 0
+structure PisotFloors.Pisot (a : ℝ) : Prop
+number of parameters: 1
+fields:
+  PisotFloors.Pisot.one_lt : 1 < a
+  PisotFloors.Pisot.integral : IsIntegral ℤ a
+  PisotFloors.Pisot.small : ∀ (y : ℂ), IsConjRoot ℚ (↑a) y → y ≠ ↑a → ‖y‖ < 1
+constructor:
+  PisotFloors.Pisot.mk {a : ℝ} (one_lt : 1 < a) (integral : IsIntegral ℤ a)
+    (small : ∀ (y : ℂ), IsConjRoot ℚ (↑a) y → y ≠ ↑a → ‖y‖ < 1) : Pisot a
+def PisotFloors.DominantPair : ℝ → Prop :=
+fun (a : ℝ) => ∃ (z : ℂ), IsConjRoot ℚ (↑a) z ∧ z.im ≠ 0 ∧ ∀ (y : ℂ), IsConjRoot ℚ (↑a) y → y ≠ ↑a → ‖y‖ ≤ ‖z‖
+def PisotFloors.conjugates : ℝ → Finset ℂ :=
+fun (a : ℝ) => ⋯.toFinset
+def PisotFloors.traceAt : ℝ → ℕ → ℤ :=
+fun (a : ℝ) (j : ℕ) => ⌊(∑ x ∈ conjugates a, x ^ 3 ^ j).re⌋
+def PisotFloors.floorAt : ℝ → ℕ → ℕ :=
+fun (a : ℝ) (j : ℕ) => ⌊a ^ 3 ^ j⌋₊
+structure PisotFloors.OrbitData (a : ℝ) : Prop
+number of parameters: 1
+fields:
+  PisotFloors.OrbitData.exact_sum : ∀ (j : ℕ), ↑(traceAt a j) = ∑ x ∈ conjugates a, x ^ 3 ^ j
+  PisotFloors.OrbitData.laws : TraceLaws (traceAt a)
+  PisotFloors.OrbitData.returns : Returns (traceAt a)
+  PisotFloors.OrbitData.close : ∀ᶠ (j : ℕ) in Filter.atTop, |↑(traceAt a j) - a ^ 3 ^ j| < 1
+  PisotFloors.OrbitData.separation : ∀ (z : ℂ),
+      IsConjRoot ℚ (↑a) z →
+        z.im ≠ 0 →
+          (∀ (n : ℕ), 0 < n → (starRingEnd ℂ) (z ^ n) ≠ z ^ n) ∧
+            ∀ (x : ℂ), IsConjRoot ℚ (↑a) x → ‖x‖ = ‖z‖ → x = z ∨ x = (starRingEnd ℂ) z
+  PisotFloors.OrbitData.visits : DominantPair a → SignedVisits a (traceAt a)
+constructor:
+  PisotFloors.OrbitData.mk {a : ℝ} (exact_sum : ∀ (j : ℕ), ↑(traceAt a j) = ∑ x ∈ conjugates a, x ^ 3 ^ j)
+    (laws : TraceLaws (traceAt a)) (returns : Returns (traceAt a))
+    (close : ∀ᶠ (j : ℕ) in Filter.atTop, |↑(traceAt a j) - a ^ 3 ^ j| < 1)
+    (separation :
+      ∀ (z : ℂ),
+        IsConjRoot ℚ (↑a) z →
+          z.im ≠ 0 →
+            (∀ (n : ℕ), 0 < n → (starRingEnd ℂ) (z ^ n) ≠ z ^ n) ∧
+              ∀ (x : ℂ), IsConjRoot ℚ (↑a) x → ‖x‖ = ‖z‖ → x = z ∨ x = (starRingEnd ℂ) z)
+    (visits : DominantPair a → SignedVisits a (traceAt a)) : OrbitData a
+def PisotFloors.CompositeProgression : ℝ → Prop :=
+fun (a : ℝ) =>
+  ∃ (j : ℕ) (L : ℕ),
+    0 < j ∧ 0 < L ∧ ∀ᶠ (b : ℕ) in Filter.atTop, 1 < floorAt a (j + L * b) ∧ ¬Nat.Prime (floorAt a (j + L * b))
+def PisotFloors.parityChoice : ℤ → ℤ :=
+fun (n : ℤ) => 1 - n % 2
+def PisotFloors.correction : ℝ → ℕ → ℤ :=
+fun (a : ℝ) (j : ℕ) => if a ^ 3 ^ j < ↑(traceAt a j) then 1 else 0
+def PisotFloors.definingPoly : ℝ → Polynomial ℤ :=
+fun (a : ℝ) => minpoly ℤ ↑a
+def PisotFloors.modThree : Polynomial ℤ → Polynomial (ZMod 3) :=
+fun (P : Polynomial ℤ) => Polynomial.map (Int.castRingHom (ZMod 3)) P
+def PisotFloors.PowerTrace : Polynomial ℤ → (ℕ → ℤ) → Prop :=
+fun (P : Polynomial ℤ) (t : ℕ → ℤ) =>
+  ∃ (s : Multiset (NumberField.RingOfIntegers ℂ)),
+    rootProduct s = Polynomial.map (Int.castRingHom (NumberField.RingOfIntegers ℂ)) P ∧
+      ∀ (j : ℕ), ↑(t j) = (Multiset.map (fun (x : NumberField.RingOfIntegers ℂ) => x ^ 3 ^ j) s).sum
+def PisotFloors.traceLimit : (ℕ → ℤ) → ℤ_[3] :=
+fun (t : ℕ → ℤ) => Filter.atTop.limUnder fun (j : ℕ) => ↑(t j)
+def PisotFloors.tau : ℝ → ℤ_[3] :=
+fun (a : ℝ) => traceLimit (traceAt a)
+def PisotFloors.DominantReal : ℝ → ℝ → Prop :=
+fun (a b : ℝ) => IsConjRoot ℚ ↑a ↑b ∧ b ≠ a ∧ ∀ (z : ℂ), IsConjRoot ℚ (↑a) z → z ≠ ↑a → z ≠ ↑b → ‖z‖ < ‖↑b‖
+def PisotFloors.realChoice : ℝ → ℤ :=
+fun (b : ℝ) => if 0 < b then 1 else 0
+def PisotFloors.cubicPoly : ℕ → ℕ → Polynomial ℤ :=
+fun (B D : ℕ) => Polynomial.X ^ 3 - Polynomial.C ↑B * Polynomial.X ^ 2 + Polynomial.C ↑D
+def PisotFloors.multinacciPoly : ℕ → Polynomial ℤ :=
+fun (d : ℕ) => Polynomial.X ^ d - ∑ i ∈ Finset.range d, Polynomial.X ^ i
+def PisotFloors.quarticPoly : Polynomial ℤ :=
+Polynomial.X ^ 4 - Polynomial.C 2 * Polynomial.X ^ 3 - Polynomial.X - 1
+def PisotFloors.sparsePoly : ℕ → ℕ → Polynomial ℤ :=
+fun (d A : ℕ) => Polynomial.X ^ (d - 1) * (Polynomial.X - Polynomial.C (2 * ↑A)) - Polynomial.C ↑A
+PisotFloors.Pisot.mem_conjugates {a : ℝ} (ha : Pisot a) {z : ℂ} : z ∈ conjugates a ↔ IsConjRoot ℚ (↑a) z
+PisotFloors.Pisot.orbit_data {a : ℝ} (ha : Pisot a) : OrbitData a
+PisotFloors.Pisot.separation {a : ℝ} (ha : Pisot a) (z : ℂ) (hz : IsConjRoot ℚ (↑a) z) (hn : z.im ≠ 0) :
+  (∀ (n : ℕ), 0 < n → (starRingEnd ℂ) (z ^ n) ≠ z ^ n) ∧
+    ∀ (x : ℂ), IsConjRoot ℚ (↑a) x → ‖x‖ = ‖z‖ → x = z ∨ x = (starRingEnd ℂ) z
+PisotFloors.chebyshev_visits (u : ℕ → ℝ) (step : ∀ (j : ℕ), u (j + 1) = 4 * u j ^ 3 - 3 * u j)
+  (bounds : ∀ (j : ℕ), -1 < u j ∧ u j < 1) (re : ∀ (j : ℕ), u j ≠ 0) (N : ℕ) :
+  (∃ j ≥ N, 1 / 16 < u j) ∧ ∃ j ≥ N, u j < -(1 / 16)
+PisotFloors.Pisot.eventual_correction {a : ℝ} (ha : Pisot a)
+  (hp : ∀ᶠ (j : ℕ) in Filter.atTop, Nat.Prime (floorAt a j)) :
+  ∃ (h : ℤ), (h = 0 ∨ h = 1) ∧ ∀ᶠ (j : ℕ) in Filter.atTop, correction a j = h
+PisotFloors.cube_base.{u_1} {R : Type u_1} [CommRing R] (s : Multiset R) (P : Polynomial ℤ)
+  (hp : rootProduct s = Polynomial.map (Int.castRingHom R) P) :
+  3 ∣ rootProduct (Multiset.map (fun (x : R) => x ^ 3) s) - rootProduct s
+PisotFloors.cube_step.{u_1} {R : Type u_1} [CommRing R] {w : R} (hw : w ^ 3 = 1) (hs : w ^ 2 + w + 1 = 0)
+  (s t : Multiset R) (m : ℕ) (h : 3 ^ (m + 1) ∣ rootProduct s - rootProduct t) :
+  3 ^ (m + 2) ∣
+    rootProduct (Multiset.map (fun (x : R) => x ^ 3) s) - rootProduct (Multiset.map (fun (x : R) => x ^ 3) t)
+PisotFloors.PowerTrace.step {P : Polynomial ℤ} {t : ℕ → ℤ} (ht : PowerTrace P t) (j : ℕ) : 3 ^ (j + 1) ∣ t (j + 1) - t j
+PisotFloors.PowerTrace.congr {P Q : Polynomial ℤ} {t u : ℕ → ℤ} (ht : PowerTrace P t) (hu : PowerTrace Q u)
+  (hP : P.Monic) (hQ : Q.Monic)
+  (e : Polynomial.map (Int.castRingHom (ZMod 3)) P = Polynomial.map (Int.castRingHom (ZMod 3)) Q) (j : ℕ) :
+  3 ^ (j + 1) ∣ t j - u j
+PisotFloors.PowerTrace.limit {P : Polynomial ℤ} {t : ℕ → ℤ} (ht : PowerTrace P t) :
+  Filter.Tendsto (fun (j : ℕ) => ↑(t j)) Filter.atTop (nhds (traceLimit t)) ∧
+    ∀ (j : ℕ), (PadicInt.toZModPow (j + 1)) (traceLimit t) = ↑(t j)
+PisotFloors.PowerTrace.limit_eq {P Q : Polynomial ℤ} {t u : ℕ → ℤ} (ht : PowerTrace P t) (hu : PowerTrace Q u)
+  (hP : P.Monic) (hQ : Q.Monic)
+  (e : Polynomial.map (Int.castRingHom (ZMod 3)) P = Polynomial.map (Int.castRingHom (ZMod 3)) Q) :
+  traceLimit t = traceLimit u
+PisotFloors.powerTrace_of_roots (P : Polynomial ℤ) (hp : P.Monic) (t : ℕ → ℤ)
+  (ht : ∀ (j : ℕ), ↑(t j) = (Multiset.map (fun (x : ℂ) => x ^ 3 ^ j) (Polynomial.map (algebraMap ℤ ℂ) P).roots).sum) :
+  PowerTrace P t
+PisotFloors.Pisot.powerTrace {a : ℝ} (ha : Pisot a) : PowerTrace (definingPoly a) (traceAt a)
+PisotFloors.return_progression {t : ℕ → ℤ} {d q j : ℕ} (hd : 0 < d) (hq : Nat.Prime q)
+  (ret : ∀ (p : ℕ), Nat.Prime p → ∀ (i k : ℕ), 3 ^ k ≡ 3 ^ i [MOD p ^ (2 * d) - 1] → ↑p ∣ t k - t i)
+  (h₂ : padicValNat 3 (2 ^ (2 * d) - 1) ≤ j) (hv : padicValNat 3 (q ^ (2 * d) - 1) ≤ j) :
+  ∃ (L : ℕ), 0 < L ∧ ∀ (b : ℕ), 2 ∣ t (j + L * b) - t j ∧ ↑q ∣ t (j + L * b) - t j
+PisotFloors.Pisot.progression_of_return {a : ℝ} (ha : Pisot a) {q j : ℕ} (hj : 0 < j) (hq : Nat.Prime q)
+  (hdiv : ↑q ∣ traceAt a j - parityChoice (traceAt a j))
+  (ret :
+    ∃ (L : ℕ), 0 < L ∧ ∀ (b : ℕ), 2 ∣ traceAt a (j + L * b) - traceAt a j ∧ ↑q ∣ traceAt a (j + L * b) - traceAt a j) :
+  CompositeProgression a
+PisotFloors.Pisot.no_progression_mod {a : ℝ} (ha : Pisot a) (hn : ¬CompositeProgression a) (m : ℕ) :
+  ∀ᶠ (j : ℕ) in Filter.atTop, ∃ (e : ℤ), (e = -1 ∨ e = 1) ∧ 3 ^ m ∣ traceAt a j - (parityChoice (traceAt a j) + e)
+PisotFloors.Pisot.restriction {a : ℝ} (ha : Pisot a) (hn : ¬CompositeProgression a) :
+  ∃ (h : ℤ) (e : ℤ),
+    (h = 0 ∨ h = 1) ∧
+      (e = -1 ∨ e = 1) ∧
+        9 ∣ traceAt a 1 - (h + e) ∧
+          (∀ᶠ (j : ℕ) in Filter.atTop, parityChoice (traceAt a j) = h) ∧
+            tau a = ↑(h + e) ∧
+              ((∀ᶠ (j : ℕ) in Filter.atTop, Nat.Prime (floorAt a j)) → ∀ᶠ (j : ℕ) in Filter.atTop, correction a j = h)
+PisotFloors.pisot_progression_criterion (a : ℝ) (ha : Pisot a) :
+  Filter.Tendsto (fun (j : ℕ) => ↑(traceAt a j)) Filter.atTop (nhds (tau a)) ∧
+    (∀ (b : ℝ), Pisot b → modThree (definingPoly a) = modThree (definingPoly b) → tau a = tau b) ∧
+      (¬CompositeProgression a →
+        ∃ (h : ℤ) (e : ℤ),
+          (h = 0 ∨ h = 1) ∧
+            (e = -1 ∨ e = 1) ∧
+              (∀ᶠ (j : ℕ) in Filter.atTop, parityChoice (traceAt a j) = h) ∧
+                tau a = ↑(h + e) ∧
+                  ((∀ᶠ (j : ℕ) in Filter.atTop, Nat.Prime (floorAt a j)) →
+                    ∀ᶠ (j : ℕ) in Filter.atTop, correction a j = h))
+PisotFloors.Pisot.progression_mod_nine {a : ℝ} (ha : Pisot a) (hr : 3 ≤ traceAt a 1 % 9 ∧ traceAt a 1 % 9 ≤ 7) :
+  CompositeProgression a
+PisotFloors.Pisot.real_correction {a : ℝ} (ha : Pisot a) {b : ℝ} (hb : DominantReal a b) :
+  ∀ᶠ (j : ℕ) in Filter.atTop, correction a j = realChoice b
+PisotFloors.Pisot.progression_real {a : ℝ} (ha : Pisot a) {b : ℝ} (hb : DominantReal a b)
+  (ht : tau a - ↑(realChoice b) ≠ -1 ∧ tau a - ↑(realChoice b) ≠ 1) : CompositeProgression a
+PisotFloors.pisot_of_root_test {a : ℝ} (ha : 1 < a) (P : Polynomial ℤ) (hm : P.Monic) (hz : Polynomial.eval 0 P ≠ 0)
+  (hr : (Polynomial.aeval ↑a) P = 0) (hd : (Polynomial.aeval ↑a) (Polynomial.derivative P) ≠ 0)
+  (hs : ∀ (z : ℂ), (Polynomial.aeval z) P = 0 → z ≠ ↑a → ‖z‖ < 1) : Pisot a ∧ definingPoly a = P
+PisotFloors.Pisot.newton {a : ℝ} (ha : Pisot a) {d : ℕ} (deg : (definingPoly a).natDegree = d) (hd : 3 ≤ d) :
+  have p := definingPoly a;
+  traceAt a 0 = -p.coeff (d - 1) ∧
+    ∑ x ∈ conjugates a, x ^ 2 = ↑(p.coeff (d - 1)) ^ 2 - 2 * ↑(p.coeff (d - 2)) ∧
+      traceAt a 1 = -p.coeff (d - 1) ^ 3 + 3 * p.coeff (d - 1) * p.coeff (d - 2) - 3 * p.coeff (d - 3)
+PisotFloors.totally_real_cubic :
+  ∃ (a : ℝ),
+    2 < a ∧
+      a < 3 ∧
+        a ^ 3 - 3 * a ^ 2 + 1 = 0 ∧ Pisot a ∧ definingPoly a = cubicPoly 3 1 ∧ traceAt a 1 = 24 ∧ CompositeProgression a
+PisotFloors.cubic_mod_twenty_seven (B : ℕ) (hB : 8 ≤ B) (hb : B % 6 = 2) :
+  ∃ (a : ℝ),
+    ↑B - 1 < a ∧
+      a < ↑B ∧
+        a ^ 3 - ↑B * a ^ 2 + 2 = 0 ∧
+          Pisot a ∧
+            definingPoly a = cubicPoly B 2 ∧ traceAt a 1 % 9 = 2 ∧ traceAt a 2 % 27 = 20 ∧ CompositeProgression a
+PisotFloors.multinacci (d : ℕ) (hd : 3 ≤ d) :
+  ∃ (a : ℝ),
+    1 < a ∧
+      a < 2 ∧
+        a ^ d = ∑ i ∈ Finset.range d, a ^ i ∧
+          (∀ (b : ℝ), 0 < b → b ^ d = ∑ i ∈ Finset.range d, b ^ i → b = a) ∧
+            Pisot a ∧
+              definingPoly a = multinacciPoly d ∧
+                (definingPoly a).natDegree = d ∧ traceAt a 1 = 7 ∧ CompositeProgression a
+PisotFloors.parity_obstruction :
+  ∃ (a : ℝ),
+    2 < a ∧
+      a < 5 / 2 ∧
+        a ^ 4 - 2 * a ^ 3 - a - 1 = 0 ∧
+          Pisot a ∧
+            definingPoly a = quarticPoly ∧
+              traceAt a 1 = 11 ∧ (∀ j ≥ 1, parityChoice (traceAt a j) = 0) ∧ tau a = 2 ∧ CompositeProgression a
+PisotFloors.sparse_pisot {d A : ℕ} (hd : 3 ≤ d) (hA : 6 ≤ A) {a : ℝ} (ha : 0 < a)
+  (he : a ^ (d - 1) * (a - 2 * ↑A) = ↑A) : Pisot a ∧ definingPoly a = sparsePoly d A
+PisotFloors.sparse_dominant {a : ℝ} {d A : ℕ} (hd : 3 ≤ d) (hA : 6 ≤ A) (ha : Pisot a)
+  (he : definingPoly a = sparsePoly d A) : DominantPair a
+PisotFloors.sparse_prime_dvd {a : ℝ} {d A : ℕ} (hd : 3 ≤ d) (ha : Pisot a) (he : definingPoly a = sparsePoly d A)
+  (p : ℕ) (hp : Nat.Prime p) (hA : p ∣ A) (j : ℕ) : ↑p ∣ traceAt a j
+PisotFloors.sparse_tau_zero {a : ℝ} {d A : ℕ} (hd : 3 ≤ d) (hA : 3 ∣ A) (ha : Pisot a)
+  (he : definingPoly a = sparsePoly d A) : tau a = 0
+PisotFloors.Pisot.even_often {a : ℝ} (ha : Pisot a) (hd : DominantPair a) (ht : ∀ (j : ℕ), 2 ∣ traceAt a j) :
+  {j : ℕ | 1 ≤ j ∧ 1 < floorAt a j ∧ ¬Nat.Prime (floorAt a j) ∧ 2 ∣ floorAt a j}.Infinite
+PisotFloors.Pisot.dichotomy {a : ℝ} (ha : Pisot a) (hd : 2 ≤ (definingPoly a).natDegree) :
+  DominantPair a ∨ ∃ (b : ℝ), DominantReal a b
+PisotFloors.Pisot.trace_dvd_of_roots {a : ℝ} (ha : Pisot a) (p : ℕ) (hp : Nat.Prime p)
+  (h :
+    ∀ (J : Ideal (NumberField.RingOfIntegers ℂ)),
+      J.IsMaximal →
+        ↑p ∈ J →
+          ∀ (x : NumberField.RingOfIntegers ℂ),
+            Polynomial.eval x (Polynomial.map (Int.castRingHom (NumberField.RingOfIntegers ℂ)) (definingPoly a)) = 0 →
+              x ∈ J)
+  (j : ℕ) : ↑p ∣ traceAt a j
+PisotFloors.cubic_conjugates {a : ℝ} {B D : ℕ} (ha : Pisot a) (he : definingPoly a = cubicPoly B D) (hd : 0 < D)
+  (hb : D + 1 < B) :
+  ∃ (b : ℝ) (c : ℝ),
+    0 < b ∧
+      b < c ∧ c < 1 ∧ conjugates a = {↑a, ↑c, -↑b} ∧ DominantReal a c ∧ ∀ᶠ (j : ℕ) in Filter.atTop, correction a j = 1
+PisotFloors.cubic_parity {a : ℝ} {B : ℕ} (ha : Pisot a) (he : definingPoly a = cubicPoly B 2) (hb : B % 6 = 2) (j : ℕ) :
+  parityChoice (traceAt a j) = 1
+PisotFloors.quartic_conjugates {a : ℝ} (ha : Pisot a) (he : definingPoly a = quarticPoly) (hu : a < 5 / 2) :
+  ∃ (b : ℝ) (z : ℂ),
+    1 / 2 < b ∧
+      b < 3 / 5 ∧
+        z.im ≠ 0 ∧
+          conjugates a = {↑a, -↑b, z, (starRingEnd ℂ) z} ∧ ‖z‖ ^ 2 = 1 / (a * b) ∧ b < ‖z‖ ∧ ‖z‖ < 1 ∧ DominantPair a
+PisotFloors.sparse_avoidance (d : ℕ) (hd : 3 ≤ d) (S : Finset ℕ) (hs : ∀ p ∈ S, Nat.Prime p) :
+  ∃ (a : ℝ),
+    Pisot a ∧
+      (definingPoly a).natDegree = d ∧
+        DominantPair a ∧
+          {j : ℕ | 1 ≤ j ∧ 1 < floorAt a j ∧ ¬Nat.Prime (floorAt a j) ∧ 2 ∣ floorAt a j}.Infinite ∧
+            (∀ (j : ℕ), parityChoice (traceAt a j) = 1) ∧
+              tau a = 0 ∧ ∀ p ∈ S, ∀ (j : ℕ), ¬↑p ∣ traceAt a j - parityChoice (traceAt a j)
+PisotFloors.sparse_family (d A : ℕ) (hd : 3 ≤ d) (hp : 0 < A) (h6 : 6 ∣ A) :
+  ∃ (a : ℝ),
+    2 * ↑A < a ∧
+      a < 2 * ↑A + 1 ∧
+        a ^ (d - 1) * (a - 2 * ↑A) = ↑A ∧
+          (∀ (b : ℝ), 0 < b → b ^ (d - 1) * (b - 2 * ↑A) = ↑A → b = a) ∧
+            Pisot a ∧
+              definingPoly a = sparsePoly d A ∧
+                (definingPoly a).natDegree = d ∧
+                  DominantPair a ∧
+                    {j : ℕ | 1 ≤ j ∧ 1 < floorAt a j ∧ ¬Nat.Prime (floorAt a j) ∧ 2 ∣ floorAt a j}.Infinite ∧
+                      (∀ (j : ℕ), parityChoice (traceAt a j) = 1) ∧
+                        tau a = 0 ∧
+                          ∀ (p : ℕ), Nat.Prime p → p ∣ A → ∀ (j : ℕ), ¬↑p ∣ traceAt a j - parityChoice (traceAt a j)
 'PisotFloors.trace_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PisotFloors.no_prime_return' depends on axioms: [propext, Quot.sound]
 'PisotFloors.two_cubes' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -36,3 +273,42 @@ PisotFloors.pair_signs.{u_1} {ι : Type u_1} (T : Finset ι) (f : ι → ℂ) {z
 'PisotFloors.pair_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PisotFloors.conjugate_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PisotFloors.pisot_composite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.mem_conjugates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.orbit_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.chebyshev_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.eventual_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.cube_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.cube_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.PowerTrace.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.PowerTrace.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.PowerTrace.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.PowerTrace.limit_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.powerTrace_of_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.powerTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.return_progression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.progression_of_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.no_progression_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.restriction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.pisot_progression_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.progression_mod_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.real_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.progression_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.pisot_of_root_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.newton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.totally_real_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.cubic_mod_twenty_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.multinacci' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.parity_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.sparse_pisot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.sparse_dominant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.sparse_prime_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.sparse_tau_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.even_often' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.trace_dvd_of_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.cubic_conjugates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.cubic_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.quartic_conjugates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.sparse_avoidance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.sparse_family' depends on axioms: [propext, Classical.choice, Quot.sound]

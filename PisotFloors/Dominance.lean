@@ -12,6 +12,16 @@ open scoped ComplexConjugate
 public section
 namespace PisotFloors
 
+/-- Lemma 3.2, including both excursions for every admissible real orbit. -/
+theorem chebyshev_visits (u : ℕ → ℝ) (step : ∀ j, u (j+1) = 4 * u j ^ 3 - 3 * u j)
+    (bounds : ∀ j, -1 < u j ∧ u j < 1) (re : ∀ j, u j ≠ 0) (N : ℕ) :
+    (∃ j ≥ N, 1/16 < u j) ∧ ∃ j ≥ N, u j < -(1/16) := by
+  refine ⟨?_, escape u step (fun j => (bounds j).2) re N⟩
+  obtain ⟨j,hj,hu⟩ := escape (fun i => -u i)
+    (fun i => by rw [step]; ring) (fun i => by linarith [(bounds i).1])
+    (fun i => neg_ne_zero.mpr (re i)) N
+  exact ⟨j,hj,show 1/16 < u j by linarith⟩
+
 /-- Normalized real parts of the iterated cubes visit both sides, bounded
 away from zero, provided no positive power is real. -/
 theorem oscillation (z : ℂ) (hz : 0 < ‖z‖)
@@ -44,11 +54,7 @@ theorem oscillation (z : ℂ) (hz : 0 < ‖z‖)
     have hu := unit j
     unfold u
     constructor <;> nlinarith [sq_pos_of_ne_zero (im j)]
-  refine ⟨?_, escape u step (fun j => (bounds j).2) re N⟩
-  obtain ⟨j,hj,hu⟩ := escape (fun i => -u i)
-    (fun i => by rw [step]; ring) (fun i => by linarith [(bounds i).1])
-    (fun i => neg_ne_zero.mpr (re i)) N
-  exact ⟨j,hj,show 1/16 < u j by linarith⟩
+  exact chebyshev_visits u step bounds re N
 
 theorem small_sum {ι : Type*} (S : Finset ι) (f : ι → ℂ)
     (h : ∀ i ∈ S, ‖f i‖ < 1) {ε : ℝ} (hε : 0 < ε) :

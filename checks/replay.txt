@@ -1,13 +1,15 @@
 Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)
-⚠ [3655/3655] Replayed PisotReview.Challenge
+⚠ [3673/3673] Replayed PisotReview.Challenge
 warning: PisotReview/Challenge.lean:12:8: declaration uses `sorry`
-Build completed successfully (3655 jobs).
-Build completed successfully (3656 jobs).
+Build completed successfully (3673 jobs).
+Build completed successfully (3674 jobs).
 Verified theorem types and axiom lists.
 Running Lean default kernel on solution
 Lean default kernel accepts the solution
 Your solution is okay!
-con-ron: accepted 60826 declarations (--verified)
+con-ron: accepted 60852 declarations (--verified)
 127a67259afc2ee0d2e78bafea6219571d9c33f1b38e15ca2a2ff34448ca24dc  Challenge.ndjson
-48dcaf9164e51d05c5a751189cc4a0084f0dc3a8921e33e5c327446bc24e4db4  Solution.ndjson
+91378f8876c5cbdfff328dc0e4fc915ad8a2bc9404051f6ed2205e39cc891a15  Solution.ndjson
+con-ron: accepted 62290 declarations (--verified)
+591d1bc2690f9bccda95734e07c55b675381123c19a36b08227bfa980a1f85f4  Extended.ndjson
