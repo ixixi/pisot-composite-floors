@@ -1,0 +1,306 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[hmargin=27mm,vmargin=26mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{18476A}
+\usepackage[colorlinks,allcolors=ink,pdfauthor={YURI ODAGIRI},pdfsubject={Preprint},pdftitle={Composite integer parts of Pisot powers with dominant nonreal conjugates}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{https://github.com/ixixi/pisot-composite-floors}
+\newcommand{\revision}{b677266509c23166c869f023debbff7f25900e12}
+\title{\bfseries Composite integer parts of Pisot powers\\with dominant nonreal conjugates}
+\author{YURI ODAGIRI}
+\date{Preprint \enspace$\cdot$\enspace 23 December 2026}
+\begin{document}
+\maketitle
+\vspace{-1.4em}
+\begin{abstract}
+Let $\alpha$ be a Pisot number. If a nonreal conjugate has largest modulus among the conjugates other than $\alpha$, we prove that $\fl{\alpha^{3^j}}$ is composite for infinitely many positive integers $j$. This extends a theorem of Lavi for cubic Pisot numbers. Eventual primality would force the integer parts to be congruent to $\pm1$ modulo $9$, fixing the correction to the trace. The triple-angle recurrence gives two subsequences on which the dominant pair forces opposite corrections despite the smaller conjugates. For arbitrary Pisot numbers we also give a sufficient condition, in terms of trace parity and a $3$-adic limit, for the integer parts to be composite along an arithmetic progression of indices. Lean formalizations cover both theorems, their corollaries and the conclusions of the examples.
+\end{abstract}
+
+\section{The question}
+
+A Pisot number is a real algebraic integer $\alpha>1$ whose other conjugates over $\Q$ all have modulus less than one. We call these other conjugates \emph{proper}. An integer is composite if it is greater than one and is not prime.
+
+Saito \cite[Problem~1.1]{Saito} asked whether $\fl{\alpha^{3^j}}$ is composite infinitely often for every cubic Pisot number. His result on reversible recurrences \cite[Corollary~1.6]{Saito} does not apply directly to $3^j$. Substituting $3^j$ into an integer linear recurrence with a constant inhomogeneous term gives $3^jP(3)=b$ for its characteristic polynomial $P$ and a constant $b$. Thus $P(3)=0$, so $3\mid P(0)$, whereas reversibility requires $P(0)=\pm1$.
+
+Lavi \cite[Theorem~1.3]{Lavi} answered Saito's question when the two proper conjugates are nonreal. We extend this result to arbitrary degree under a dominance hypothesis.
+
+\begin{theorem}\label{thm}
+Let $\alpha$ be a Pisot number. Suppose there is a nonreal conjugate $z$ such that $|y|\le |z|$ for every proper conjugate $y$ of $\alpha$. Then
+\[
+ \bigl\{j\ge 1:\ \fl{\alpha^{3^j}}\ \text{is composite}\bigr\}
+ \quad\text{is infinite.}
+\]
+\end{theorem}
+
+The smaller conjugates may be real or nonreal. Corollary~\ref{family} supplies examples in every degree $d\ge3$. For other explicit families in every degree $d\ge2$, Hahn, Ismailescu, Kim and Kim \cite[Theorem~7]{HIKK} prove compositeness for every positive integer exponent.
+
+Write $S$ for the set of conjugates, including $\alpha$, and put
+\[
+ n_j=3^j,\qquad t_j=\sum_{x\in S}x^{n_j},\qquad
+ s_j=t_j-\alpha^{n_j},\qquad F_j=\fl{\alpha^{n_j}}\qquad(j\ge0).
+\]
+The sum $t_j$ is a rational integer, since it is an algebraic integer fixed by the Galois group of the splitting field. We have $s_j\to0$ and $F_j\to\infty$. Whenever $|s_j|<1$,
+\begin{equation}\label{floor}
+ F_j=t_j-h_j,\qquad
+ h_j=\begin{cases}1&\text{if }s_j>0,\\0&\text{if }s_j\le0.\end{cases}
+\end{equation}
+Section~2 shows that eventual primality forces $h_j$ to stabilize, using congruences modulo $9$ without classifying the minimal polynomial modulo $2$. In the cubic case, the sign changes of $\operatorname{Re}(z^{n_j})$ suffice to contradict stabilization \cite[Lemma~5.1]{Lavi}. In higher degrees, sign changes alone give no bound on the size of the leading pair's contribution relative to the remaining terms. Section~3 shows that $\operatorname{Re}((z/|z|)^{n_j})$ exceeds $1/16$ and falls below $-1/16$ infinitely often. On these subsequences the smaller conjugates cannot affect the sign for large $j$.
+
+Theorem~\ref{thm} asserts only infinitude. Theorem~\ref{ap} gives a sufficient condition for composite floors on an arithmetic progression of indices. It applies in every degree and covers some totally real cases.
+
+\section{Two restrictions modulo nine}
+
+The first restriction concerns the trace alone. For a companion matrix $M$ of the minimal polynomial, $t_j=\operatorname{tr}(M^{3^j})$. Thus the next lemma also follows from the prime-power trace congruence in \cite[Corollary~4.5]{BGW} with prime $3$. We give the direct argument used in the formal proof.
+
+\begin{lemma}\label{nine}
+For every $j\ge1$ we have $t_j\equiv t_1\pmod9$.
+\end{lemma}
+\begin{proof}
+For a finite list of algebraic integers $x_i$ put $p_k=\sum_i x_i^k$. There exist algebraic integers $a,b$ with
+\begin{equation}\label{cubes}
+ p_3=p_1^3+3a,\qquad p_9=p_3^3+3a^3+9b.
+\end{equation}
+We induct on the list length, maintaining $p_3=p_1^3+3a$ and $9\mid p_9-p_3^3-3a^3$ in the ring of algebraic integers. Start with the empty list and $a=0$. On adjoining $y$, put $s=p_1$ for the old sum and $c=sy(s+y)$. Replace $a$ by $a-c$. The increment of $p_9-p_3^3$ is $-3p_3y^3(p_3+y^3)$. Modulo $9$ this is congruent to
+\[
+ -3s^3y^3(s^3+y^3)\equiv -3c^3
+ \equiv 3\bigl((a-c)^3-a^3\bigr).
+\]
+This proves the induction.
+
+If $p_1,p_3,p_9$ are rational integers, then $a,b$ are rational by \eqref{cubes}, hence integers. We have $p_3\equiv p_1\pmod3$, so $p_3^3\equiv p_1^3\pmod9$. Since $a^3\equiv a\pmod3$, \eqref{cubes} gives $p_9\equiv p_3\pmod9$. Apply this to the list of powers $x^{3^{j-1}}$ for $x\in S$ to get $t_{j+1}\equiv t_j\pmod9$.
+\end{proof}
+
+We use Lavi's return argument and periodicity of power sums \cite[Lemmas~2.1 and~3.2]{Lavi}. To choose $q=F_j$ after fixing $j$, we need a common starting index for all primes $q>3$ outside the classes $\pm1$ modulo $9$. The period may depend on $q$.
+
+Let $K$ be the splitting field over $\Q$ and $D=[K:\Q]$. For a prime $q$ put
+\[
+ M_q=q^{2D}-1,\qquad a_q=v_3(M_q),\qquad J=1+v_3(D),
+\]
+where $v_3$ is the $3$-adic valuation normalized by $v_3(3)=1$. At a prime of $K$ above $q$ the residue degree $f$ divides $D$ since $K/\Q$ is Galois. Thus $q^f-1$ divides $M_q$. In the residue field, nonzero elements have order dividing $q^f-1$, and positive powers of zero are zero. Consequently
+\begin{equation}\label{reduce}
+ n_k\equiv n_j\pmod{M_q}\quad\Longrightarrow\quad t_k\equiv t_j\pmod q.
+\end{equation}
+Indeed, all conjugates are integral, and the prime ideal contracts to $(q)$ in $\Z$. Conjugates with the same reduction still contribute separately to the sum.
+
+\begin{lemma}\label{return}
+For any prime $q$ and $j\ge\max(J,a_q)$, there is an integer $L>0$ such that $t_{j+Lb}\equiv t_j$ both modulo $2$ and modulo $q$ for every integer $b\ge0$. In particular, $j\ge J$ suffices if $q>3$ and $q\not\equiv\pm1\pmod9$.
+\end{lemma}
+\begin{proof}
+For every prime $p\ne3$ we have
+\[
+ a_p=v_3(p^2-1)+v_3(D).
+\]
+Indeed, for $u>1$ with $u\equiv1\pmod3$, cubing increases the valuation of $u-1$ by one since $u^2+u+1\equiv3\pmod9$. Raising $u$ to an exponent prime to $3$ preserves the valuation by the geometric sum formula. Apply these facts to $u=p^2$. Thus $a_2=J$, and $a_q=J$ for the primes in the last assertion. Also $a_3=0$ since $3\nmid M_3$.
+
+For any prime $q$, write $M_p=3^{a_p}m_p$ with $3\nmid m_p$ for $p=2,q$. Choose $L>0$ divisible by both $\varphi(m_2)$ and $\varphi(m_q)$. Whenever $j\ge\max(a_2,a_q)$ and $k=j+Lb$ with $b\ge0$, Euler's theorem gives $3^k\equiv3^j$ modulo each $m_p$, and both powers vanish modulo $3^{a_p}$. By \eqref{reduce}, the two trace congruences hold throughout this progression.
+\end{proof}
+
+\begin{lemma}\label{primes}
+If $F_j$ is prime for all sufficiently large $j$, then $F_j\equiv\pm1\pmod9$ for all sufficiently large $j$, and $h_j$ is eventually constant.
+\end{lemma}
+\begin{proof}
+Take $j\ge J$ so large that for every $i\ge j$ we have $F_i=t_i-h_i$ and $F_i$ is a prime exceeding $3$. Put $q=F_j$. If $q\not\equiv\pm1\pmod9$, choose $k>j$ by Lemma~\ref{return} with $F_k>q$. The two floors are odd and $t_k,t_j$ have the same parity, so $h_k=h_j$. It follows that $q\mid F_k$, a contradiction.
+
+By Lemma~\ref{nine}, the fixed residue $t_1$ modulo $9$ must belong to
+\[
+ \{-1,1\}\quad\text{if }h_j=0,\qquad
+ \{0,2\}\quad\text{if }h_j=1
+\]
+at each sufficiently late index. These sets are disjoint.
+\end{proof}
+
+Using the earlier floor itself as the prime divisor lets us stop at modulus~$9$. Section~\ref{progressions} returns to arbitrary prime divisors.
+
+\section{Oscillation in the presence of smaller conjugates}
+
+We recall two facts about Pisot conjugates, recorded in \cite[Lemmas~5.10 and~5.12]{Variants}. Both also follow from the multiplicative relation theorem of Mignotte as stated in \cite[Lemma~1.1]{DHJ}. We include a common proof of the precise facts needed here.
+
+\begin{lemma}\label{gap}
+Let $z$ be a nonreal conjugate of $\alpha$. No positive power of $z$ is real. If a conjugate $x$ satisfies $|x|=|z|$, then $x=z$ or $x=\bar z$.
+\end{lemma}
+\begin{proof}
+Choose $\sigma\in\operatorname{Gal}(K/\Q)$ with $\sigma z=\alpha$. Then $\sigma\bar z$ is a proper conjugate. An equality $z^n=\bar z^n$ for $n>0$ is impossible after applying $\sigma$ and taking absolute values.
+
+Suppose $|x|=|z|$ and $x\notin\{z,\bar z\}$. Both $\sigma x$ and $\sigma\bar x$ have modulus less than one. But
+\[
+ 1\le\left|\prod_{y\in S}y\right|\le \alpha\,|\sigma\bar z|.
+\]
+The product is a nonzero integer and the omitted factors have modulus less than one. Applying $\sigma$ to $x\bar x=z\bar z$ would therefore equate two products of different absolute values.
+\end{proof}
+
+A change of sign of the leading pair by itself need not determine the sign of a perturbed sum. The next lemma gives a fixed margin on two subsequences. It strengthens the sign conclusion used in the cubic case in \cite[Lemma~5.1]{Lavi}.
+
+\begin{lemma}\label{escape}
+Suppose $-1<u_j<1$, $u_j\ne0$, and $u_{j+1}=4u_j^3-3u_j$ for all $j\ge0$. Then $u_j<-1/16$ infinitely often and $u_j>1/16$ infinitely often.
+\end{lemma}
+\begin{proof}
+Suppose $u_j\ge-1/16$ for $j\ge N$. If $-1/16\le u_j\le1/2$ at such an index, then $u_{j+1}\le3/16$ and
+\[
+ |u_{j+1}|=|u_j|(3-4u_j^2)\ge2|u_j|.
+\]
+The assumed lower bound keeps every subsequent term in $[-1/16,1/2]$. Repeated doubling contradicts boundedness since $u_j\ne0$. Thus $u_j>1/2$ throughout the tail. Now
+\[
+ 1-u_{j+1}=(1-u_j)(2u_j+1)^2\ge 2(1-u_j).
+\]
+This again contradicts boundedness since $1-u_N>0$. Apply the same argument to $-u_j$ for the other assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+Take $z$ as in the hypothesis, $r=|z|$ and $u_j=\operatorname{Re}((z/r)^{n_j})$. Cubing on the unit circle gives the recurrence in Lemma~\ref{escape}. The values $1$ and $-1$ would make $z^{n_j}$ real, and $0$ would make $z^{2n_j}$ real. Lemma~\ref{gap} excludes all three. It also shows that
+\[
+ \frac{s_j}{r^{n_j}}
+  =2u_j+\operatorname{Re}\!\!\sum_{x\in S\setminus\{\alpha,z,\bar z\}}(x/r)^{n_j}
+  =2u_j+o(1).
+\]
+Once the error has absolute value less than $1/8$, the two subsequences in Lemma~\ref{escape} give opposite signs of $s_j$. By \eqref{floor} both corrections occur infinitely often. Lemma~\ref{primes} excludes eventual primality. Since $F_j\to\infty$, infinitely many $F_j$ are composite.
+\end{proof}
+
+\section{A criterion for composite floors on a progression}\label{progressions}
+
+Call $j=j_0+Lr$ with $j_0,L\ge1$ a \emph{composite progression} if $F_j$ is composite for all sufficiently large integers $r$. The odd member of $\{t_j,t_j-1\}$ is $t_j-c_j$, where
+\[
+ c_j=1-(t_j\bmod 2).
+\]
+The parity choice $c_j$ can differ from the actual correction $h_j$ in \eqref{floor}.
+
+\begin{theorem}\label{ap}
+For every Pisot number the limit $\tau=\lim_j t_j$ in $\Z_3$ exists and depends only on the minimal polynomial modulo $3$. If there is no composite progression, then for some $h\in\{0,1\}$ and $\varepsilon\in\{-1,1\}$,
+\[
+ c_j=h\quad\text{for all sufficiently large }j,\qquad \tau=h+\varepsilon.
+\]
+If the floors are eventually prime, then also $h_j=h$ for all sufficiently large $j$.
+\end{theorem}
+
+We adapt Lavi's cubic trace argument \cite[Lemmas~4.1 and~4.2, Proposition~4.3]{Lavi} to arbitrary degree by testing the odd candidate at each index. If $c_j$ fails to stabilize, or stabilizes at $h$ with $\tau-h\notin\{-1,1\}$, a composite progression exists. We claim no converse.
+
+\begin{proof}
+Let $e=(e_1,\ldots,e_d)$ be the elementary symmetric functions of the roots of any monic integer polynomial of degree $d$, counted with multiplicity. Cubing every root induces an integer polynomial map $\Phi$ on $e$. In fact
+\[
+ \Phi_i(e)=e_i^3+3G_i(e),\qquad G_i\in\Z[e_1,\ldots,e_d],
+\]
+since the difference before division by $3$ vanishes modulo $3$ as a polynomial in the roots, and the quotient is an integral symmetric polynomial, hence a polynomial over $\Z$ in the $e_i$. Thus $\Phi(e)\equiv e\pmod3$ for integer vectors, and two vectors congruent modulo $3^m$ with $m\ge1$ have images congruent modulo $3^{m+1}$. For the minimal polynomial of $\alpha$, iterating from $e$ and $\Phi(e)$ gives $t_{j+1}\equiv t_j\pmod{3^{j+1}}$ in the first coordinate. Hence $\tau$ exists and $t_j\equiv\tau\pmod{3^{j+1}}$. Iterating from any two lifts of the same polynomial modulo $3$ gives the same limit.
+
+Suppose there is no composite progression. Fix $j\ge J$ large enough that $b_j=t_j-c_j>1$. If a prime $q\mid b_j$ satisfies $a_q\le j$, Lemma~\ref{return} gives a progression starting at $j$ on which both trace residues modulo $2$ and $q$ recur. At every sufficiently late index $k$ on it, either $F_k$ is even or $F_k=t_k-c_k$ is divisible by $q$ since $c_k=c_j$ and $t_k\equiv t_j\pmod q$. Since $F_k\to\infty$, this is a composite progression.
+
+Thus every prime $q\mid b_j$ satisfies $a_q>j$. This excludes $3$ and gives
+\[
+ v_3(q^2-1)\ge j+1-v_3(D)=:m_j.
+\]
+Only one of $q-1,q+1$ is divisible by $3$, so $q\equiv\pm1\pmod{3^{m_j}}$. Multiplication with multiplicity yields
+\[
+ t_j\equiv c_j+\varepsilon_j\pmod{3^{m_j}},\qquad \varepsilon_j\in\{-1,1\}.
+\]
+For $m_j\ge2$ the four possible sums are distinct modulo $9$. Lemma~\ref{nine} fixes both $c_j$ and $\varepsilon_j$. Taking the limit gives the assertion. Eventual primality excludes a composite progression and makes $F_j$ odd, so $h_j=c_j$ eventually.
+\end{proof}
+
+If $\deg\alpha\ge2$ and the hypothesis of Theorem~\ref{thm} fails, every proper conjugate of maximal modulus is real. There is only one such $\beta$, since an automorphism sending $\beta$ to $\alpha$ would send $-\beta$ to $-\alpha$, which cannot be a conjugate. In this case, which includes totally real cubics, $s_j/\beta^{n_j}\to1$. Thus $s_j$ eventually has the sign of $\beta$ since $n_j$ is odd.
+
+\begin{corollary}\label{tests}
+A composite progression exists if $t_1\bmod9\in\{3,4,5,6,7\}$. If there is a unique proper conjugate $\beta$ of largest modulus and it is real, a composite progression also exists whenever $\tau-\mathbf1_{\beta>0}\notin\{-1,1\}$.
+\end{corollary}
+\begin{proof}
+The first assertion follows from $\tau\equiv t_1\pmod9$. In the second case $h_j=\mathbf1_{\beta>0}$ eventually by the preceding observation. In the absence of a composite progression this must be the eventual value of $c_j$ as well, since otherwise all sufficiently late floors would be even.
+\end{proof}
+
+\section{Examples}
+
+The first two examples compare the precision needed in the trace test. Both progression conclusions already follow from Lavi \cite[Proposition~4.3 and Table~1]{Lavi}. In his notation $X^3-aX^2+bX-c$, the triples $(a,b,c)$ modulo $3$ are $(0,0,2)$ and $(2,0,1)$, giving $\tau\equiv-3$ and $-7$ modulo $81$, respectively.
+
+\paragraph{A totally real cubic.}
+The polynomial $X^3-3X^2+1$ has no rational root and has a root in each of $(-1,0)$, $(0,1)$ and $(2,3)$. Its largest root is Pisot. Newton's identities give $t_1=24\equiv6\pmod9$, so Corollary~\ref{tests} gives a composite progression.
+
+\paragraph{A test modulo $27$.}
+For $B\ge8$ with $B\equiv2\pmod6$, the roots of $X^3-BX^2+2$ lie in $(-1,0)$, $(0,1)$ and $(B-1,B)$ by sign changes. None is an integer, so the cubic is irreducible. Its two small roots $-b,a$ satisfy $b^2(B+b)=a^2(B-a)=2$, hence $a>b$. Thus $h_j=1$ eventually.
+
+Reduction modulo $2$ gives $X^3$, so $c_j=1$. Since $t_1=B^3-6\equiv2\pmod9$, both parity and the trace modulo $9$ allow this correction. For the limit we may take $B=2$ since only the reduction modulo $3$ matters. The power sums of that lift satisfy $p_0=3$, $p_1=2$, $p_2=4$ and $p_k=2p_{k-1}-2p_{k-3}$ for $k\ge3$. Hence $\tau\equiv p_9\equiv20\pmod{27}$, which excludes both $0$ and $2$. Theorem~\ref{ap} gives a composite progression.
+
+\paragraph{The multinacci family.}
+For $d\ge3$ put $P_d(X)=X^d-X^{d-1}-\cdots-X-1$. Since $P_d(t)/t^d=1-\sum_{i=1}^d t^{-i}$ has positive derivative on $t>0$, its unique zero $\alpha_d\in(1,2)$ is simple. For any other root $x$, the triangle inequality gives $P_d(r)<0$ for $r=|x|$, since equality would force $1$ and $x$ to have the same argument. Hence $r<\alpha_d$. The identity
+\[
+ (X-1)P_d(X)=1-X^d(2-X)
+\]
+gives $1=r^d|2-x|\ge r^d(2-r)$. If $1<r<\alpha_d$, then $P_d(r)<0$ gives $r^d(2-r)>1$, a contradiction. Equality $r=1$ would force $x=1$, whereas $P_d(1)=1-d\ne0$. Thus all other roots have modulus less than one. A nonconstant monic integer factor omitting $\alpha_d$ would have a nonzero integer constant term of modulus less than one, proving irreducibility. The first three elementary symmetric functions are $1,-1,1$, so $t_1=1+3+3=7$. Corollary~\ref{tests} gives a composite progression in every degree $d\ge3$.
+
+\paragraph{A parity obstruction.}
+For $X^4-2X^3-X-1$, Descartes' rule and sign changes give exactly two real roots $\alpha\in(2,5/2)$ and $-b$ with $1/2<b<3/5$. The nonreal roots have squared modulus $1/(\alpha b)$, strictly between $b^2$ and $1$. The constant term argument again gives irreducibility.
+
+Modulo $3$ the polynomial is $(X+1)(X-1)^3$, so $\tau=2$ by using this factorization as a lift. If there were no composite progression, Theorem~\ref{ap} would force $c_j=1$ for all sufficiently large $j$. But modulo $2$ every root satisfies $x^4=x+1$, hence $x^{16}=x$. As $x\ne0$, for $j\ge1$ the element $y=x^{3^j}$ satisfies $y^5=1$, so $y^3=y^8$. Summing in characteristic two gives $t_{j+1}\equiv t_j^8\equiv t_j\pmod2$. Since $t_1=11$, we have $c_j=0$ for $j\ge1$. Theorem~\ref{ap} gives a composite progression.
+
+\begin{corollary}\label{family}
+Let $d\ge3$ and let $A$ be a positive multiple of $6$. The positive root $\alpha$ of
+\[
+ Q_{d,A}(X)=X^d-2AX^{d-1}-A
+\]
+is a Pisot number of degree $d$ satisfying the nonreal dominance hypothesis of Theorem~\ref{thm}. The floor $F_j$ is even and composite for infinitely many $j\ge1$. We have $c_j=1$ for all $j\ge0$, $\tau=0$, and no prime dividing $A$ ever divides $t_j-c_j$.
+\end{corollary}
+\begin{proof}
+There is a positive root in $(2A,2A+1)$. Any root with $|x|\ge1$ satisfies $x=2A+A/x^{d-1}$, so $|x|\ge A$. For two such roots, factoring the difference of their inverse powers gives
+\[
+ |x-y|\le (d-1)A^{1-d}|x-y|.
+\]
+Since $(d-1)A^{1-d}<1$, we have $x=y$. The positive root is simple by differentiation, and the constant term argument proves irreducibility.
+
+We have $Q_{d,A}(x)<0$ on $[0,2A]$. There are no negative roots for odd $d$. For even $d$ a negative root $-b$ must satisfy $b^{d-1}(2A+b)=A$, which has at most one positive solution. Hence a nonreal pair exists. Every nonreal root satisfies
+\[
+ A=|x|^{d-1}|2A-x|<|x|^{d-1}(2A+|x|),
+\]
+so $|x|>b$ if the negative root exists. The proof of Theorem~\ref{thm} gives $h_j=0$ infinitely often. For every prime $p\mid A$ the reduction is $X^d$, hence $t_j\equiv0\pmod p$. This gives $c_j=1$, and the floors with $h_j=0$ are eventually even and greater than two. Comparing with $X^d$ modulo $3$ gives $\tau=0$ by the proof of Theorem~\ref{ap}.
+\end{proof}
+
+For any finite set of primes, choose $A$ divisible by $6$ and by every prime in the set. The odd candidate $t_j-1$ then avoids all these primes at every index, although the actual floor is even infinitely often. For each such set, Lavi \cite[Proposition~6.2]{Lavi} constructs a totally real cubic Pisot number of norm one whose actual floors eventually avoid every prime in the set.
+
+\section*{Formal verification}
+The Lean 4.35.0 sources, pinned mathlib revision and build instructions are at
+\url{https://github.com/ixixi/pisot-composite-floors}
+(commit \href{\repo/tree/\revision}{\code{b677266}}).
+The proofs are in the \code{PisotFloors} namespace.
+
+The declaration \href{\repo/blob/\revision/PisotFloors/Main.lean}{\code{pisot\_composite}}
+proves Theorem~\ref{thm} using the trace modulo $9$ and the oscillation of the dominant pair.
+The declaration \href{\repo/blob/\revision/PisotFloors/Criterion.lean}{\code{pisot\_\allowbreak progression\_\allowbreak criterion}}
+proves the $3$-adic limit and the restrictions on trace parity in Theorem~\ref{ap}.
+
+For the lifting step in Theorem~\ref{ap}, Lean compares coefficients of
+$P(X)P(\omega X)P(\omega^2 X)=\prod_i(X^3-x_i^3)$,
+where $\omega$ is a primitive cube root of unity and the $x_i$ are the roots of $P$ with multiplicity.
+In Corollary~\ref{tests}, \code{Pisot.progression\_\allowbreak mod\_nine} gives the test modulo $9$ and
+\code{Pisot.progression\_\allowbreak real} handles a dominant real conjugate.
+Lean also proves the conclusions of the four examples and Corollary~\ref{family} (\code{sparse\_family}). In the second cubic example it computes the ninth power sum directly in terms of $B$.
+The \href{\repo/blob/\revision/checks/axioms.txt}{verification record} lists the statements and their axioms.
+
+\paragraph{Use of AI.}
+OpenAI Codex assisted with mathematical review and revision of the manuscript. Comments from Claude and Gemini informed revisions of earlier drafts.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{BGW} J.~Byszewski, G.~Graff and T.~Ward,
+Dold sequences, periodic points, and dynamics,
+\emph{Bull. Lond. Math. Soc.} \textbf{53} (2021), 1263--1298.
+\arx{2007.04031v4}.
+\bibitem{DHJ} A.~Dubickas, K.~G.~Hare and J.~Jankauskas,
+There are no two non-real conjugates of a Pisot number with the same imaginary part,
+\arx{1410.1600v1} (2014).
+\bibitem{HIKK} S.~Hahn, D.~Ismailescu, G.~Kim and M.~Kim,
+Explicit algebraic numbers all whose integer parts of powers are always composite,
+\arx{2608.05309v1} (2026).
+\bibitem{Lavi} Y.~Lavi,
+Composite Fibonacci shifts and integer parts of Pisot powers at sparse exponents,
+\href{https://hexagonmath.org/2611.01289v1}{hexagon:2611.01289v1} (2026).
+\bibitem{Saito} K.~Saito,
+Intervals without primes near an iterated linear recurrence sequence,
+\arx{2504.14968v1} (2025).
+\bibitem{Variants} K.~Saito,
+Transcendency of variants of Mills' constant,
+\arx{2508.16068v3} (2025).
+\end{thebibliography}
+\end{document}

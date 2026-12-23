@@ -1,5 +1,7 @@
 # Composite integer parts of Pisot powers with dominant nonreal conjugates
 
+[Preprint (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex)
+
 ## Infinitely many composite floors
 
 **Theorem 1.1** ([Lean statement and proof](PisotFloors/Main.lean)). Let $a>1$ be a real algebraic integer. Suppose that all its other conjugates over $\mathbb Q$ have modulus less than one, and that some nonreal conjugate attains the largest modulus among them. Then
