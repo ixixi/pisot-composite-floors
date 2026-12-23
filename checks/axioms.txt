@@ -1,0 +1,38 @@
+PisotFloors.pisot_composite (a : ℝ) (ha : 1 < a) (hi : IsIntegral ℤ a)
+  (hpisot : ∀ (y : ℂ), IsConjRoot ℚ (↑a) y → y ≠ ↑a → ‖y‖ < 1)
+  (hdom : ∃ (z : ℂ), IsConjRoot ℚ (↑a) z ∧ z.im ≠ 0 ∧ ∀ (y : ℂ), IsConjRoot ℚ (↑a) y → y ≠ ↑a → ‖y‖ ≤ ‖z‖) :
+  {j : ℕ | 1 ≤ j ∧ 1 < ⌊a ^ 3 ^ j⌋₊ ∧ ¬Nat.Prime ⌊a ^ 3 ^ j⌋₊}.Infinite
+def IsConjRoot.{u_1, u_5} : (R : Type u_1) →
+  {A : Type u_5} → [inst : CommRing R] → [inst_1 : Ring A] → [Algebra R A] → A → A → Prop :=
+fun (R : Type u_1) {A : Type u_5} [CommRing R] [Ring A] [Algebra R A] (x y : A) => minpoly R x = minpoly R y
+PisotFloors.trace_floor {x : ℝ} {t : ℤ} (hx : 0 ≤ x) (h : |↑t - x| < 1) : ↑⌊x⌋₊ = t - if x < ↑t then 1 else 0
+PisotFloors.escape (u : ℕ → ℝ) (step : ∀ (j : ℕ), u (j + 1) = 4 * u j ^ 3 - 3 * u j) (upper : ∀ (j : ℕ), u j < 1)
+  (nonzero : ∀ (j : ℕ), u j ≠ 0) (N : ℕ) : ∃ j ≥ N, u j < -(1 / 16)
+PisotFloors.trace_nine.{u_1, u_2} {K : Type u_1} [Field K] [NumberField K] [IsGalois ℚ K] {ι : Type u_2} (S : Finset ι)
+  (x : ι → NumberField.RingOfIntegers K) {r s t : ℤ} (hr : ↑r = ∑ i ∈ S, x i) (hs : ↑s = ∑ i ∈ S, x i ^ 3)
+  (ht : ↑t = ∑ i ∈ S, x i ^ 9) : 9 ∣ t - s
+PisotFloors.common_return {q d j : ℕ} (hq : Nat.Prime q) (hbig : 3 < q) (hres : ¬(q % 9 = 1 ∨ q % 9 = 8)) (hd : 0 < d)
+  (hj : 1 + padicValNat 3 d ≤ j) (B : ℕ) :
+  ∃ k ≥ B, 3 ^ k ≡ 3 ^ j [MOD 2 ^ (2 * d) - 1] ∧ 3 ^ k ≡ 3 ^ j [MOD q ^ (2 * d) - 1]
+PisotFloors.prime_residues {a : ℝ} (ha : 1 < a) {t : ℕ → ℤ} (hl : TraceLaws t)
+  (hs : ∀ᶠ (j : ℕ) in Filter.atTop, |↑(t j) - a ^ 3 ^ j| < 1)
+  (hp : ∀ᶠ (j : ℕ) in Filter.atTop, Nat.Prime ⌊a ^ 3 ^ j⌋₊) :
+  ∀ᶠ (j : ℕ) in Filter.atTop, ⌊a ^ 3 ^ j⌋₊ % 9 = 1 ∨ ⌊a ^ 3 ^ j⌋₊ % 9 = 8
+PisotFloors.pair_signs.{u_1} {ι : Type u_1} (T : Finset ι) (f : ι → ℂ) {z : ℂ} (hz : 0 < ‖z‖)
+  (hn : ∀ (n : ℕ), 0 < n → (starRingEnd ℂ) (z ^ n) ≠ z ^ n) (hT : ∀ i ∈ T, ‖f i‖ < ‖z‖) (s : ℕ → ℝ)
+  (hs : ∀ (j : ℕ), s j = (z ^ 3 ^ j + (starRingEnd ℂ) z ^ 3 ^ j + ∑ i ∈ T, f i ^ 3 ^ j).re) (N : ℕ) :
+  (∃ j ≥ N, 0 < s j) ∧ ∃ j ≥ N, s j < 0
+'PisotFloors.trace_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.no_prime_return' depends on axioms: [propext, Quot.sound]
+'PisotFloors.two_cubes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.trace_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.reduce_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.common_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.orbit_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.prime_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.composite_of_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.oscillation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.pair_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.conjugate_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.pisot_composite' depends on axioms: [propext, Classical.choice, Quot.sound]
