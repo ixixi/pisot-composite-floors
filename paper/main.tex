@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
-\usepackage[hmargin=27mm,vmargin=26mm]{geometry}
+\usepackage[hmargin=27mm,vmargin=24mm]{geometry}
 \usepackage{xcolor}
 \definecolor{ink}{HTML}{18476A}
 \usepackage[colorlinks,allcolors=ink,pdfauthor={YURI ODAGIRI},pdfsubject={Preprint},pdftitle={Composite integer parts of Pisot powers with dominant nonreal conjugates}]{hyperref}
@@ -15,7 +15,7 @@
 \newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\repo}{https://github.com/ixixi/pisot-composite-floors}
-\newcommand{\revision}{b677266509c23166c869f023debbff7f25900e12}
+\newcommand{\revision}{9770bd6bc5362513c4bf28e51c02e3fd7a23eb64}
 \title{\bfseries Composite integer parts of Pisot powers\\with dominant nonreal conjugates}
 \author{YURI ODAGIRI}
 \date{Preprint \enspace$\cdot$\enspace 23 December 2026}
@@ -23,7 +23,7 @@
 \maketitle
 \vspace{-1.4em}
 \begin{abstract}
-Let $\alpha$ be a Pisot number. If a nonreal conjugate has largest modulus among the conjugates other than $\alpha$, we prove that $\fl{\alpha^{3^j}}$ is composite for infinitely many positive integers $j$. This extends a theorem of Lavi for cubic Pisot numbers. Eventual primality would force the integer parts to be congruent to $\pm1$ modulo $9$, fixing the correction to the trace. The triple-angle recurrence gives two subsequences on which the dominant pair forces opposite corrections despite the smaller conjugates. For arbitrary Pisot numbers we also give a sufficient condition, in terms of trace parity and a $3$-adic limit, for the integer parts to be composite along an arithmetic progression of indices. Lean formalizations cover both theorems, their corollaries and the conclusions of the examples.
+Let $\alpha$ be a Pisot number. If a nonreal conjugate has largest modulus among the conjugates other than $\alpha$, we prove that $\fl{\alpha^{3^j}}$ is composite for infinitely many positive integers $j$. This extends a theorem of Lavi for cubic Pisot numbers. Eventual primality would force the integer parts to be congruent to $\pm1$ modulo $9$, fixing the correction to the trace. The triple-angle recurrence gives two subsequences on which the dominant pair forces opposite corrections despite the smaller conjugates. Under the same hypothesis on the nonreal conjugate, if the minimal polynomial has degree $d$ and reduces to $X^d$ modulo an integer $A\ge2$, the floors take each of the residues $0,-1$ modulo $A^{\fl{3^j/d}}$ infinitely often. For arbitrary Pisot numbers we also give a sufficient condition, in terms of trace parity and a $3$-adic limit, for the integer parts to be composite along an arithmetic progression of indices. The theorems, corollaries and conclusions of the examples are formalized in Lean.
 \end{abstract}
 
 \section{The question}
@@ -42,7 +42,7 @@ Let $\alpha$ be a Pisot number. Suppose there is a nonreal conjugate $z$ such th
 \]
 \end{theorem}
 
-The smaller conjugates may be real or nonreal. Corollary~\ref{family} supplies examples in every degree $d\ge3$. For other explicit families in every degree $d\ge2$, Hahn, Ismailescu, Kim and Kim \cite[Theorem~7]{HIKK} prove compositeness for every positive integer exponent.
+The smaller conjugates may be real or nonreal. For other explicit families in every degree $d\ge2$, Hahn, Ismailescu, Kim and Kim \cite[Theorem~7]{HIKK} prove compositeness for every positive integer exponent.
 
 Write $S$ for the set of conjugates, including $\alpha$, and put
 \[
@@ -56,7 +56,18 @@ The sum $t_j$ is a rational integer, since it is an algebraic integer fixed by t
 \end{equation}
 Section~2 shows that eventual primality forces $h_j$ to stabilize, using congruences modulo $9$ without classifying the minimal polynomial modulo $2$. In the cubic case, the sign changes of $\operatorname{Re}(z^{n_j})$ suffice to contradict stabilization \cite[Lemma~5.1]{Lavi}. In higher degrees, sign changes alone give no bound on the size of the leading pair's contribution relative to the remaining terms. Section~3 shows that $\operatorname{Re}((z/|z|)^{n_j})$ exceeds $1/16$ and falls below $-1/16$ infinitely often. On these subsequences the smaller conjugates cannot affect the sign for large $j$.
 
-Theorem~\ref{thm} asserts only infinitude. Theorem~\ref{ap} gives a sufficient condition for composite floors on an arithmetic progression of indices. It applies in every degree and covers some totally real cases.
+When the minimal polynomial has a common divisor among its nonleading coefficients, the two corrections give congruences with a growing modulus.
+
+\begin{theorem}\label{powers}
+Let $\alpha$ be a Pisot number of degree $d$ with minimal polynomial
+$X^d-A R(X)$ for some integer $A\ge2$ and $R\in\Z[X]$. Put $M_j=A^{\fl{3^j/d}}$. Then $M_j\mid t_j$ for all $j\ge0$. Under the nonreal dominance hypothesis of Theorem~\ref{thm}, the congruences
+\[
+ F_j\equiv0\pmod{M_j},\qquad F_j\equiv-1\pmod{M_j}
+\]
+exhaust all sufficiently large indices and each holds infinitely often.
+\end{theorem}
+
+In particular the first congruence gives composite floors for large $j$ on that subsequence, since $M_j$ is then composite. Corollary~\ref{family} realizes this phenomenon for every $d\ge3$ and $A\ge2$. A different question is whether an entire arithmetic progression of indices gives composite floors. Theorem~\ref{ap} supplies a sufficient condition, including some totally real cases.
 
 \section{Two restrictions modulo nine}
 
@@ -165,6 +176,14 @@ Take $z$ as in the hypothesis, $r=|z|$ and $u_j=\operatorname{Re}((z/r)^{n_j})$.
 Once the error has absolute value less than $1/8$, the two subsequences in Lemma~\ref{escape} give opposite signs of $s_j$. By \eqref{floor} both corrections occur infinitely often. Lemma~\ref{primes} excludes eventual primality. Since $F_j\to\infty$, infinitely many $F_j$ are composite.
 \end{proof}
 
+\begin{proof}[Proof of Theorem~\ref{powers}]
+Write $3^j=kd+r$ with $0\le r<d$. For every conjugate $x$,
+\[
+ x^{3^j}=A^k R(x)^k x^r.
+\]
+Thus $t_j/A^k$ is an algebraic integer. Being rational, it is an integer. Now apply \eqref{floor}. The proof of Theorem~\ref{thm} gives both $h_j=0$ and $h_j=1$ infinitely often under the dominance hypothesis.
+\end{proof}
+
 \section{A criterion for composite floors on a progression}\label{progressions}
 
 Call $j=j_0+Lr$ with $j_0,L\ge1$ a \emph{composite progression} if $F_j$ is composite for all sufficiently large integers $r$. The odd member of $\{t_j,t_j-1\}$ is $t_j-c_j$, where
@@ -236,37 +255,45 @@ For $X^4-2X^3-X-1$, Descartes' rule and sign changes give exactly two real roots
 
 Modulo $3$ the polynomial is $(X+1)(X-1)^3$, so $\tau=2$ by using this factorization as a lift. If there were no composite progression, Theorem~\ref{ap} would force $c_j=1$ for all sufficiently large $j$. But modulo $2$ every root satisfies $x^4=x+1$, hence $x^{16}=x$. As $x\ne0$, for $j\ge1$ the element $y=x^{3^j}$ satisfies $y^5=1$, so $y^3=y^8$. Summing in characteristic two gives $t_{j+1}\equiv t_j^8\equiv t_j\pmod2$. Since $t_1=11$, we have $c_j=0$ for $j\ge1$. Theorem~\ref{ap} gives a composite progression.
 
+\paragraph{A family with prescribed divisibility.}
+The following family separates the two trace choices even when the test in Theorem~\ref{ap} is inconclusive.
+
 \begin{corollary}\label{family}
-Let $d\ge3$ and let $A$ be a positive multiple of $6$. The positive root $\alpha$ of
+For integers $d\ge3$ and $A\ge1$, the unique positive root $\alpha$ of
 \[
  Q_{d,A}(X)=X^d-2AX^{d-1}-A
 \]
-is a Pisot number of degree $d$ satisfying the nonreal dominance hypothesis of Theorem~\ref{thm}. The floor $F_j$ is even and composite for infinitely many $j\ge1$. We have $c_j=1$ for all $j\ge0$, $\tau=0$, and no prime dividing $A$ ever divides $t_j-c_j$.
+lies in $(2A,2A+1)$. It is a Pisot number of degree $d$ with a dominant nonreal pair. Thus infinitely many $F_j$ are composite, and for $A\ge2$ both congruences in Theorem~\ref{powers} recur infinitely often.
+
+If $2\mid A$, infinitely many $F_j$ are even and composite. In that case $c_j=1$ for all $j\ge0$ and no prime dividing $A$ ever divides $t_j-c_j$. If $3\mid A$, then $\tau=0$.
 \end{corollary}
 \begin{proof}
-There is a positive root in $(2A,2A+1)$. Any root with $|x|\ge1$ satisfies $x=2A+A/x^{d-1}$, so $|x|\ge A$. For two such roots, factoring the difference of their inverse powers gives
+The polynomial changes sign between $2A$ and $2A+1$. Fix a root $\alpha$ there. If $|x|\ge1$ for another root, subtract the equations $x=2A+A/x^{d-1}$ and $\alpha=2A+A/\alpha^{d-1}$. Factoring the difference gives
 \[
- |x-y|\le (d-1)A^{1-d}|x-y|.
+ |x-\alpha|\le A|x-\alpha|\sum_{k=1}^{d-1}\alpha^{-k}|x|^{-(d-k)}
+ \le \frac{A}{\alpha-1}|x-\alpha|.
 \]
-Since $(d-1)A^{1-d}<1$, we have $x=y$. The positive root is simple by differentiation, and the constant term argument proves irreducibility.
+Since $\alpha>2A\ge A+1$, this forces $x=\alpha$. The root $\alpha$ is simple by differentiation. As in the multinacci example, the constant term of any monic factor omitting $\alpha$ proves irreducibility.
 
 We have $Q_{d,A}(x)<0$ on $[0,2A]$. There are no negative roots for odd $d$. For even $d$ a negative root $-b$ must satisfy $b^{d-1}(2A+b)=A$, which has at most one positive solution. Hence a nonreal pair exists. Every nonreal root satisfies
 \[
  A=|x|^{d-1}|2A-x|<|x|^{d-1}(2A+|x|),
 \]
-so $|x|>b$ if the negative root exists. The proof of Theorem~\ref{thm} gives $h_j=0$ infinitely often. For every prime $p\mid A$ the reduction is $X^d$, hence $t_j\equiv0\pmod p$. This gives $c_j=1$, and the floors with $h_j=0$ are eventually even and greater than two. Comparing with $X^d$ modulo $3$ gives $\tau=0$ by the proof of Theorem~\ref{ap}.
+so $|x|>b$ if the negative root exists. Apply Theorem~\ref{thm} and, when $A\ge2$, Theorem~\ref{powers} with $R=2X^{d-1}+1$.
+
+For every prime $p\mid A$, reduction modulo a prime above $p$ sends every conjugate to zero, hence $p\mid t_j$ even at the first indices. If $A$ is even this gives $c_j=1$, and $t_j-1$ avoids every prime divisor of $A$. The first congruence in Theorem~\ref{powers} then gives infinitely many even composite floors. If $3\mid A$, comparison with the lift $X^d$ gives $\tau=0$ by Theorem~\ref{ap}.
 \end{proof}
 
 For any finite set of primes, choose $A$ divisible by $6$ and by every prime in the set. The odd candidate $t_j-1$ then avoids all these primes at every index, although the actual floor is even infinitely often. For each such set, Lavi \cite[Proposition~6.2]{Lavi} constructs a totally real cubic Pisot number of norm one whose actual floors eventually avoid every prime in the set.
 
 \section*{Formal verification}
 The Lean 4.35.0 sources, pinned mathlib revision and build instructions are at
-\url{https://github.com/ixixi/pisot-composite-floors}
-(commit \href{\repo/tree/\revision}{\code{b677266}}).
+\url{https://github.com/ixixi/pisot-composite-floors}.
 The proofs are in the \code{PisotFloors} namespace.
 
 The declaration \href{\repo/blob/\revision/PisotFloors/Main.lean}{\code{pisot\_composite}}
 proves Theorem~\ref{thm} using the trace modulo $9$ and the oscillation of the dominant pair.
+In \href{\repo/blob/\revision/PisotFloors/Family.lean}{\code{Family.lean}}, \code{Pisot.\allowbreak power\_\allowbreak dvd\_trace} and \code{Pisot.\allowbreak power\_\allowbreak choices} prove Theorem~\ref{powers}.
 The declaration \href{\repo/blob/\revision/PisotFloors/Criterion.lean}{\code{pisot\_\allowbreak progression\_\allowbreak criterion}}
 proves the $3$-adic limit and the restrictions on trace parity in Theorem~\ref{ap}.
 
@@ -279,8 +306,9 @@ Lean also proves the conclusions of the four examples and Corollary~\ref{family}
 The \href{\repo/blob/\revision/checks/axioms.txt}{verification record} lists the statements and their axioms.
 
 \paragraph{Use of AI.}
-OpenAI Codex assisted with mathematical review and revision of the manuscript. Comments from Claude and Gemini informed revisions of earlier drafts.
+OpenAI Codex assisted with the proofs, the Lean formalization and the manuscript, including Theorem~\ref{powers} and the extension of Corollary~\ref{family} to all positive $A$. Comments from Claude and Gemini informed revisions of earlier drafts.
 
+\small
 \begin{thebibliography}{9}
 \raggedright
 \bibitem{BGW} J.~Byszewski, G.~Graff and T.~Ward,
