@@ -15,6 +15,12 @@ A composite integer is greater than one and is not prime. The assumption singles
 
 [Lavi, Theorem 1.3](https://hexagonmath.org/pdf/2611.01289v1#page=2) proves the case of a cubic Pisot number with a nonreal pair. The theorem here has no degree bound. The totally real case of [Saito, Problem 1.1](https://arxiv.org/pdf/2504.14968v1#page=1) lies outside its hypotheses.
 
+## Two residues with growing modulus
+
+**Theorem 1.2** ([proofs](PisotFloors/Family.lean)). Suppose the minimal polynomial of a Pisot number $a$ has the form $X^d-A R(X)$ for $A\ge 2$ an integer and $R\in\mathbb Z[X]$. Set $M_j=A^{\lfloor 3^j/d\rfloor}$. Every trace $t_j$ is divisible by $M_j$. Indeed, each conjugate $x$ satisfies $x^d=A R(x)$, so $t_j/M_j$ is a rational algebraic integer.
+
+Under the dominance hypothesis of Theorem 1.1, both $F_j\equiv0\pmod{M_j}$ and $F_j\equiv-1\pmod{M_j}$ occur infinitely often. Together these two classes contain all sufficiently late floors. The declarations `Pisot.power_dvd_trace`, `Pisot.trace_choices` and `Pisot.power_choices` prove divisibility, oscillation and the resulting congruences.
+
 ## Composite floors on an arithmetic progression
 
 **Theorem 4.1** ([`pisot_progression_criterion`](PisotFloors/Criterion.lean)). Let $a$ be any Pisot number. Write $F_j=\lfloor a^{3^j}\rfloor$, let $t_j$ be the sum of $x^{3^j}$ over all conjugates $x$ including $a$, and set $c_j=1-(t_j\bmod 2)$. Then $t_j-c_j$ is the odd member of $\{t_j,t_j-1\}$. The limit $\tau=\lim_j t_j$ exists in the 3-adic integers and depends only on the minimal polynomial modulo 3.
@@ -39,7 +45,9 @@ The statements below include the existence of the Pisot root and the identificat
 | $X^3-BX^2+2$, $B\ge8$, $B\equiv2\pmod6$ | [`cubic_mod_twenty_seven`, `cubic_parity`](PisotFloors/Cubics.lean) | The first trace is 2 modulo 9. The next is 20 modulo 27, which gives a composite progression. |
 | $X^d-\sum_{i=0}^{d-1}X^i$, $d\ge3$ | [`multinacci`](PisotFloors/Multinacci.lean) | $t_1=7$ gives a composite progression in every degree in the family. |
 | $X^4-2X^3-X-1$ | [`parity_obstruction`, `quartic_conjugates`](PisotFloors/Quartic.lean) | $\tau=2$ and $c_j=0$ for $j\ge1$ give a composite progression. The nonreal pair dominates. |
-| $X^d-2AX^{d-1}-A$, $d\ge3$, $A$ a positive multiple of 6 | [`sparse_family`, `sparse_avoidance`](PisotFloors/Family.lean) | Corollary 5.1 gives infinitely many even composite floors, although $c_j=1$, $\tau=0$ and the odd candidate avoids every prime divisor of $A$. |
+| $X^d-2AX^{d-1}-A$, $d\ge3$, $A\ge1$ integral | [`sparse_family`, `sparse_avoidance`](PisotFloors/Family.lean) | Corollary 5.1 gives nonreal dominance and infinitely many composite floors for every positive $A$. Both congruences of Theorem 1.2 recur for $A\ge2$. |
+
+In the last family, $2\mid A$ gives infinitely many even composite floors, although $c_j=1$ and the odd candidate avoids every prime divisor of $A$ for all $j\ge0$. Independently, $3\mid A$ gives $\tau=0$. Choosing $A$ divisible by six and by every prime in a prescribed finite set gives simultaneous avoidance for the odd candidate.
 
 ## Reading the proofs
 
@@ -70,7 +78,7 @@ lake env lean checks/Verify.lean > audit.txt
 diff -u checks/axioms.txt audit.txt
 ```
 
-The expected diff is empty. [Verify.lean](checks/Verify.lean) also checks the expanded conclusions of Theorem 4.1 and Corollaries 4.2 and 5.1. All 53 audited declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The library and its default build contain no proof placeholders.
+The expected diff is empty. [Verify.lean](checks/Verify.lean) also checks the expanded conclusions of Theorem 4.1 and Corollaries 4.2 and 5.1. All 56 audited declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The library and its default build contain no proof placeholders.
 
 The optional comparison for Theorem 1.1 on Linux with bubblewrap uses a [separate statement](PisotReview/Challenge.lean). It has one deliberate placeholder. The solution never imports that module.
 

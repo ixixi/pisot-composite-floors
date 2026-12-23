@@ -1,6 +1,7 @@
 module
 
 public import PisotFloors.SparseRoots
+public import PisotFloors.Main
 
 open Polynomial Filter NumberField Topology
 
@@ -44,7 +45,7 @@ private theorem negative_is_unique {z y : ℂ} {B : ℝ} {n : ℕ}
   rw [Complex.normSq_apply,eq,hz',er] at g
   exact Complex.ext er (by rw [hi]; nlinarith)
 
-theorem sparse_dominant (hd : 3 ≤ d) (hA : 6 ≤ A) (ha : Pisot a)
+theorem sparse_dominant (hd : 3 ≤ d) (hA : 1 ≤ A) (ha : Pisot a)
     (he : definingPoly a = sparsePoly d A) : DominantPair a := by
   classical
   let S := (conjugates a).erase (a:ℂ)
@@ -62,7 +63,7 @@ theorem sparse_dominant (hd : 3 ≤ d) (hA : 6 ≤ A) (ha : Pisot a)
   refine ⟨z,hcon,?_,fun x hx hn => hm x (Finset.mem_erase.mpr ⟨hn,ha.mem_conjugates.mpr hx⟩)⟩
   intro hi
   obtain ⟨y,hy,hyz⟩ := Finset.exists_mem_ne hc z
-  have hp : (6:ℝ) ≤ A := by exact_mod_cast hA
+  have hp : (1:ℝ) ≤ A := by exact_mod_cast hA
   apply hyz
   refine negative_is_unique (by linarith) (eq z hz) (eq y hy) hi ?_ (hm y hy)
   have hlt := (Complex.re_le_norm z).trans_lt (ha.small z hcon hne)
@@ -132,28 +133,113 @@ theorem Pisot.even_often (ha : Pisot a) (hd : DominantPair a)
     rcases (Nat.dvd_prime hq).mp even with e|e <;> omega
   exact hb.not_ge (hB (show j ∈ _ from ⟨by omega,by omega,np,even⟩))
 
-/-- Corollary 5.1. Existence, uniqueness, degree, dominance and all arithmetic
-conclusions are derived solely from the hypotheses on d and A. -/
-theorem sparse_family (d A : ℕ) (hd : 3 ≤ d) (hp : 0 < A) (h6 : 6 ∣ A) :
+/-- Each block of d powers contributes a factor A in the ring of algebraic
+integers. The power sum is rational, so the divisibility descends to ℤ. -/
+theorem Pisot.power_dvd_trace (ha : Pisot a) (hA : 1 ≤ A) {R : ℤ[X]}
+    (he : definingPoly a = X^d - C (A:ℤ) * R) (j : ℕ) :
+    (A:ℤ)^((3:ℕ)^j/d) ∣ traceAt a j := by
+  let k := (3:ℕ)^j/d
+  have ht : (A:𝓞 ℂ)^k ∣ (traceAt a j : 𝓞 ℂ) := by
+    obtain ⟨s,hp,hs⟩ := ha.powerTrace
+    rw [hs]
+    refine Multiset.sum_induction (fun x => (A:𝓞 ℂ)^k ∣ x) _ (fun _ _ => dvd_add) (dvd_zero _) ?_
+    intro u hu
+    obtain ⟨x,hx,rfl⟩ := Multiset.mem_map.mp hu
+    have hr : eval x (rootProduct s) = 0 := by
+      rw [rootProduct,eval_multiset_prod, Multiset.map_map]
+      exact Multiset.prod_eq_zero (Multiset.mem_map.mpr ⟨x,hx,by simp⟩)
+    rw [hp,he] at hr
+    have hx' : (A:𝓞 ℂ) ∣ x ^ d := by
+      refine ⟨eval x (R.map (Int.castRingHom (𝓞 ℂ))), ?_⟩
+      simpa [Polynomial.map_sub,Polynomial.map_mul,Polynomial.map_pow,sub_eq_zero] using hr
+    refine (pow_dvd_pow_of_dvd hx' k).trans ?_
+    rw [← pow_mul]
+    exact pow_dvd_pow x (Nat.mul_div_le (3^j) d)
+  obtain ⟨x,hx⟩ := ht
+  have e : (traceAt a j:ℂ) = (A:ℂ)^k * (x:ℂ) := by
+    simpa only [map_intCast, map_mul, map_pow, map_natCast, RingOfIntegers.coe_eq_algebraMap]
+      using congrArg (algebraMap (𝓞 ℂ) ℂ) hx
+  have h : 0 < A := hA
+  have hc : algebraMap ℚ ℂ ((traceAt a j:ℚ) / A^k) = (x:ℂ) := by
+    rw [map_div₀, map_intCast, map_pow, map_natCast]
+    rw [div_eq_iff (pow_ne_zero _ (by exact_mod_cast h.ne' : (A:ℂ) ≠ 0)), e, mul_comm]
+  have hi : IsIntegral ℤ ((traceAt a j:ℚ)/A^k) := by
+    apply (isIntegral_algebraMap_iff (B := ℂ)).mp
+    rw [hc]
+    exact x.2
+  obtain ⟨y,hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp hi
+  rw [eq_div_iff (by positivity), mul_comm, eq_intCast] at hy
+  exact ⟨y, by exact_mod_cast hy.symm⟩
+
+/-- Both trace choices occur after every index. -/
+theorem Pisot.trace_choices (ha : Pisot a) (hd : DominantPair a) (N : ℕ) :
+    (∃ j ≥ N, (floorAt a j : ℤ) = traceAt a j) ∧
+    (∃ j ≥ N, (floorAt a j : ℤ) + 1 = traceAt a j) := by
+  obtain ⟨M,hM⟩ := eventually_atTop.mp ((eventually_ge_atTop N).and ha.floor_eq)
+  obtain ⟨⟨i,hi,hs⟩,⟨j,hj,hv⟩⟩ := ha.orbit_data.visits hd M
+  obtain ⟨hine,he⟩ := hM i hi
+  obtain ⟨hjne,hf⟩ := hM j hj
+  rw [correction,ite_eq_left hs] at he
+  rw [correction,ite_eq_right hv.not_gt,sub_zero] at hf
+  exact ⟨⟨j,hjne,hf⟩,i,hine,by omega⟩
+
+/-- Theorem 1.2. The correction oscillates, so both residues recur
+even as the power of A in the modulus grows. -/
+theorem Pisot.power_choices (ha : Pisot a) (hA : 1 ≤ A) {R : ℤ[X]}
+    (he : definingPoly a = X^d - C (A:ℤ) * R) (dom : DominantPair a) :
+    (∀ᶠ j in atTop, A^(3^j/d) ∣ floorAt a j ∨ A^(3^j/d) ∣ floorAt a j + 1) ∧
+    ∀ N : ℕ, (∃ j ≥ N, A^(3^j/d) ∣ floorAt a j) ∧
+      ∃ j ≥ N, A^(3^j/d) ∣ floorAt a j + 1 := by
+  have hv := ha.power_dvd_trace hA he
+  constructor
+  · filter_upwards [ha.floor_eq] with j hj
+    have h := hv j
+    rcases correction_cases a j with hc|hc
+    · rw [hc,sub_zero] at hj
+      rw [← hj] at h
+      left
+      exact_mod_cast h
+    · rw [hc] at hj
+      rw [← (eq_sub_iff_add_eq.mp hj)] at h
+      right
+      exact_mod_cast h
+  intro N
+  obtain ⟨⟨i,hi,hf⟩,⟨j,hj,hg⟩⟩ := ha.trace_choices dom N
+  have h := hv i
+  have k := hv j
+  rw [← hf] at h
+  rw [← hg] at k
+  exact ⟨⟨i,hi,by exact_mod_cast h⟩,j,hj,by exact_mod_cast k⟩
+
+/-- Corollary 5.1. Nonreal dominance and both trace choices hold for all
+positive A. Evenness and the 3-adic limit require separate divisibilities. -/
+theorem sparse_family (d A : ℕ) (hd : 3 ≤ d) (hA : 1 ≤ A) :
     ∃ a : ℝ, 2*A < a ∧ a < 2*A+1 ∧ a^(d-1)*(a-2*A) = A ∧
       (∀ b : ℝ, 0 < b → b^(d-1)*(b-2*A) = A → b = a) ∧
       Pisot a ∧ definingPoly a = sparsePoly d A ∧ (definingPoly a).natDegree = d ∧
       DominantPair a ∧
-      {j : ℕ | 1 ≤ j ∧ 1 < floorAt a j ∧ ¬ (floorAt a j).Prime ∧ 2 ∣ floorAt a j}.Infinite ∧
-      (∀ j, parityChoice (traceAt a j) = 1) ∧ tau a = 0 ∧
-      ∀ p : ℕ, p.Prime → p ∣ A → ∀ j : ℕ, ¬ (p:ℤ) ∣
-        traceAt a j - parityChoice (traceAt a j) := by
-  have hA := Nat.le_of_dvd hp h6
+      {j : ℕ | 1 ≤ j ∧ 1 < floorAt a j ∧ ¬ (floorAt a j).Prime}.Infinite ∧
+      (∀ j : ℕ, (A:ℤ)^(3^j/d) ∣ traceAt a j) ∧
+      (∀ N : ℕ, (∃ j ≥ N, A^(3^j/d) ∣ floorAt a j) ∧
+        ∃ j ≥ N, A^(3^j/d) ∣ floorAt a j + 1) ∧
+      (3 ∣ A → tau a = 0) ∧
+      (2 ∣ A →
+        {j : ℕ | 1 ≤ j ∧ 1 < floorAt a j ∧ ¬ (floorAt a j).Prime ∧ 2 ∣ floorAt a j}.Infinite ∧
+        (∀ j, parityChoice (traceAt a j) = 1) ∧
+        ∀ p : ℕ, p.Prime → p ∣ A → ∀ j : ℕ, ¬ (p:ℤ) ∣
+          traceAt a j - parityChoice (traceAt a j)) := by
   obtain ⟨a,hlo,hhi,he⟩ := sparse_exists hd hA
-  obtain ⟨ha,hm⟩ := sparse_pisot hd hA (by linarith [Nat.cast_pos (α := ℝ) |>.mpr hp] : 0 < a) he
+  obtain ⟨ha,hm⟩ := sparse_pisot hd hA (by linarith [Nat.cast_pos (α := ℝ) |>.mpr hA] : 0 < a) he
   have dom := sparse_dominant hd hA ha hm
-  have ev := sparse_prime_dvd hd ha hm _ Nat.prime_two ((by decide : 2 ∣ 6).trans h6)
-  have parity (j) : parityChoice (traceAt a j) = 1 := by
-    have := ev j
-    unfold parityChoice
-    omega
+  have hs : definingPoly a = X^d - C (A:ℤ) * (1 + 2 * X^(d-1)) := by
+    rw [hm,sparsePoly,map_mul,map_ofNat]
+    conv_rhs => rw [show X^d = X^(d-1)*X from by
+      rw [← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ d)]]
+    ring
+  have hv := ha.power_dvd_trace hA hs
   refine ⟨a,hlo,hhi,he,?_,ha,hm,hm.symm ▸ (sparse_degree hd A).2,dom,
-    ha.even_often dom ev,parity,sparse_tau_zero hd ((by decide : 3 ∣ 6).trans h6) ha hm,?_⟩
+    pisot_composite a ha.one_lt ha.integral ha.small dom, hv, (ha.power_choices hA hs dom).2,
+    fun h => sparse_tau_zero hd h ha hm, ?_⟩
   · intro b hb he'
     obtain ⟨hb',hm'⟩ := sparse_pisot hd hA hb he'
     by_contra hn
@@ -167,7 +253,14 @@ theorem sparse_family (d A : ℕ) (hd : 3 ≤ d) (hp : 0 < A) (h6 : 6 ∣ A) :
     have h := ha.small _ hcon (Complex.ofReal_injective.ne hn)
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hb] at h
     exact hb'.one_lt.not_gt h
-  · intro p hq hdiv j h
+  · intro h2
+    have ev := sparse_prime_dvd hd ha hm _ Nat.prime_two h2
+    have parity (j) : parityChoice (traceAt a j) = 1 := by
+      have := ev j
+      unfold parityChoice
+      omega
+    refine ⟨ha.even_often dom ev, parity, ?_⟩
+    intro p hq hdiv j h
     rw [parity] at h
     have hone := dvd_sub (sparse_prime_dvd hd ha hm _ hq hdiv j) h
     rw [sub_sub_cancel] at hone
@@ -182,8 +275,10 @@ theorem sparse_avoidance (d : ℕ) (hd : 3 ≤ d) (S : Finset ℕ) (hs : ∀ p �
       ∀ p ∈ S, ∀ j : ℕ, ¬ (p:ℤ) ∣ traceAt a j - parityChoice (traceAt a j) := by
   let A := 6 * ∏ p ∈ S, p
   have hp : 0 < A := Nat.mul_pos (by decide) (Finset.prod_pos (fun p h => (hs p h).pos))
-  obtain ⟨a,_,_,_,_,ha,_,deg,dom,inf,parity,lim,avoid⟩ :=
-    sparse_family d A hd hp (dvd_mul_right _ _)
+  obtain ⟨a,_,_,_,_,ha,_,deg,dom,_,_,_,ht,he⟩ := sparse_family d A hd hp
+  have h6 : 6 ∣ A := dvd_mul_right _ _
+  have lim := ht ((by decide : 3 ∣ 6).trans h6)
+  obtain ⟨inf,parity,avoid⟩ := he ((by decide : 2 ∣ 6).trans h6)
   refine ⟨a,ha,deg,dom,inf,parity,lim,fun p h => avoid p (hs p h) ?_⟩
   exact dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem (fun x => x) h) _
 

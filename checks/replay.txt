@@ -1,6 +1,6 @@
 Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)
-⚠ [3673/3673] Replayed PisotReview.Challenge
+⚠ [3672/3673] Replayed PisotReview.Challenge
 warning: PisotReview/Challenge.lean:12:8: declaration uses `sorry`
 Build completed successfully (3673 jobs).
 Build completed successfully (3674 jobs).
@@ -11,5 +11,5 @@ Your solution is okay!
 con-ron: accepted 60852 declarations (--verified)
 127a67259afc2ee0d2e78bafea6219571d9c33f1b38e15ca2a2ff34448ca24dc  Challenge.ndjson
 91378f8876c5cbdfff328dc0e4fc915ad8a2bc9404051f6ed2205e39cc891a15  Solution.ndjson
-con-ron: accepted 62290 declarations (--verified)
-591d1bc2690f9bccda95734e07c55b675381123c19a36b08227bfa980a1f85f4  Extended.ndjson
+con-ron: accepted 62295 declarations (--verified)
+303b9595c885b2debb01a976f26366f8d794f9fcb6b0c18559a84841c5b4c1b1  Extended.ndjson

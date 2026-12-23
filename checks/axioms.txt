@@ -203,9 +203,9 @@ PisotFloors.parity_obstruction :
           Pisot a ∧
             definingPoly a = quarticPoly ∧
               traceAt a 1 = 11 ∧ (∀ j ≥ 1, parityChoice (traceAt a j) = 0) ∧ tau a = 2 ∧ CompositeProgression a
-PisotFloors.sparse_pisot {d A : ℕ} (hd : 3 ≤ d) (hA : 6 ≤ A) {a : ℝ} (ha : 0 < a)
+PisotFloors.sparse_pisot {d A : ℕ} (hd : 3 ≤ d) (hA : 1 ≤ A) {a : ℝ} (ha : 0 < a)
   (he : a ^ (d - 1) * (a - 2 * ↑A) = ↑A) : Pisot a ∧ definingPoly a = sparsePoly d A
-PisotFloors.sparse_dominant {a : ℝ} {d A : ℕ} (hd : 3 ≤ d) (hA : 6 ≤ A) (ha : Pisot a)
+PisotFloors.sparse_dominant {a : ℝ} {d A : ℕ} (hd : 3 ≤ d) (hA : 1 ≤ A) (ha : Pisot a)
   (he : definingPoly a = sparsePoly d A) : DominantPair a
 PisotFloors.sparse_prime_dvd {a : ℝ} {d A : ℕ} (hd : 3 ≤ d) (ha : Pisot a) (he : definingPoly a = sparsePoly d A)
   (p : ℕ) (hp : Nat.Prime p) (hA : p ∣ A) (j : ℕ) : ↑p ∣ traceAt a j
@@ -245,7 +245,15 @@ PisotFloors.sparse_avoidance (d : ℕ) (hd : 3 ≤ d) (S : Finset ℕ) (hs : ∀
           {j : ℕ | 1 ≤ j ∧ 1 < floorAt a j ∧ ¬Nat.Prime (floorAt a j) ∧ 2 ∣ floorAt a j}.Infinite ∧
             (∀ (j : ℕ), parityChoice (traceAt a j) = 1) ∧
               tau a = 0 ∧ ∀ p ∈ S, ∀ (j : ℕ), ¬↑p ∣ traceAt a j - parityChoice (traceAt a j)
-PisotFloors.sparse_family (d A : ℕ) (hd : 3 ≤ d) (hp : 0 < A) (h6 : 6 ∣ A) :
+PisotFloors.Pisot.power_dvd_trace {a : ℝ} {d A : ℕ} (ha : Pisot a) (hA : 1 ≤ A) {R : Polynomial ℤ}
+  (he : definingPoly a = Polynomial.X ^ d - Polynomial.C ↑A * R) (j : ℕ) : ↑A ^ (3 ^ j / d) ∣ traceAt a j
+PisotFloors.Pisot.power_choices {a : ℝ} {d A : ℕ} (ha : Pisot a) (hA : 1 ≤ A) {R : Polynomial ℤ}
+  (he : definingPoly a = Polynomial.X ^ d - Polynomial.C ↑A * R) (dom : DominantPair a) :
+  (∀ᶠ (j : ℕ) in Filter.atTop, A ^ (3 ^ j / d) ∣ floorAt a j ∨ A ^ (3 ^ j / d) ∣ floorAt a j + 1) ∧
+    ∀ (N : ℕ), (∃ j ≥ N, A ^ (3 ^ j / d) ∣ floorAt a j) ∧ ∃ j ≥ N, A ^ (3 ^ j / d) ∣ floorAt a j + 1
+PisotFloors.Pisot.trace_choices {a : ℝ} (ha : Pisot a) (hd : DominantPair a) (N : ℕ) :
+  (∃ j ≥ N, ↑(floorAt a j) = traceAt a j) ∧ ∃ j ≥ N, ↑(floorAt a j) + 1 = traceAt a j
+PisotFloors.sparse_family (d A : ℕ) (hd : 3 ≤ d) (hA : 1 ≤ A) :
   ∃ (a : ℝ),
     2 * ↑A < a ∧
       a < 2 * ↑A + 1 ∧
@@ -255,10 +263,16 @@ PisotFloors.sparse_family (d A : ℕ) (hd : 3 ≤ d) (hp : 0 < A) (h6 : 6 ∣ A)
               definingPoly a = sparsePoly d A ∧
                 (definingPoly a).natDegree = d ∧
                   DominantPair a ∧
-                    {j : ℕ | 1 ≤ j ∧ 1 < floorAt a j ∧ ¬Nat.Prime (floorAt a j) ∧ 2 ∣ floorAt a j}.Infinite ∧
-                      (∀ (j : ℕ), parityChoice (traceAt a j) = 1) ∧
-                        tau a = 0 ∧
-                          ∀ (p : ℕ), Nat.Prime p → p ∣ A → ∀ (j : ℕ), ¬↑p ∣ traceAt a j - parityChoice (traceAt a j)
+                    {j : ℕ | 1 ≤ j ∧ 1 < floorAt a j ∧ ¬Nat.Prime (floorAt a j)}.Infinite ∧
+                      (∀ (j : ℕ), ↑A ^ (3 ^ j / d) ∣ traceAt a j) ∧
+                        (∀ (N : ℕ),
+                            (∃ j ≥ N, A ^ (3 ^ j / d) ∣ floorAt a j) ∧ ∃ j ≥ N, A ^ (3 ^ j / d) ∣ floorAt a j + 1) ∧
+                          (3 ∣ A → tau a = 0) ∧
+                            (2 ∣ A →
+                              {j : ℕ | 1 ≤ j ∧ 1 < floorAt a j ∧ ¬Nat.Prime (floorAt a j) ∧ 2 ∣ floorAt a j}.Infinite ∧
+                                (∀ (j : ℕ), parityChoice (traceAt a j) = 1) ∧
+                                  ∀ (p : ℕ),
+                                    Nat.Prime p → p ∣ A → ∀ (j : ℕ), ¬↑p ∣ traceAt a j - parityChoice (traceAt a j))
 'PisotFloors.trace_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PisotFloors.no_prime_return' depends on axioms: [propext, Quot.sound]
 'PisotFloors.two_cubes' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -311,4 +325,7 @@ PisotFloors.sparse_family (d A : ℕ) (hd : 3 ≤ d) (hp : 0 < A) (h6 : 6 ∣ A)
 'PisotFloors.cubic_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PisotFloors.quartic_conjugates' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PisotFloors.sparse_avoidance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.power_dvd_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.power_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PisotFloors.Pisot.trace_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PisotFloors.sparse_family' depends on axioms: [propext, Classical.choice, Quot.sound]

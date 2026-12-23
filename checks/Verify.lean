@@ -73,6 +73,9 @@ set_option pp.funBinderTypes true
 #check PisotFloors.cubic_parity
 #check PisotFloors.quartic_conjugates
 #check PisotFloors.sparse_avoidance
+#check PisotFloors.Pisot.power_dvd_trace
+#check PisotFloors.Pisot.power_choices
+#check PisotFloors.Pisot.trace_choices
 #check PisotFloors.sparse_family
 
 #print axioms PisotFloors.trace_floor
@@ -127,6 +130,9 @@ set_option pp.funBinderTypes true
 #print axioms PisotFloors.cubic_parity
 #print axioms PisotFloors.quartic_conjugates
 #print axioms PisotFloors.sparse_avoidance
+#print axioms PisotFloors.Pisot.power_dvd_trace
+#print axioms PisotFloors.Pisot.power_choices
+#print axioms PisotFloors.Pisot.trace_choices
 #print axioms PisotFloors.sparse_family
 
 -- Read the conclusions with the parity choice and the progression written out.
@@ -152,13 +158,19 @@ example (a b : ℝ) (ha : Pisot a) (hb : DominantReal a b)
     (ht : tau a - (realChoice b : ℤ_[3]) ≠ -1 ∧ tau a - (realChoice b : ℤ_[3]) ≠ 1) :
     progression a := ha.progression_real hb ht
 
-example (d A : ℕ) (hd : 3 ≤ d) (hp : 0 < A) (h6 : 6 ∣ A) :
+example (d A : ℕ) (hd : 3 ≤ d) (hA : 1 ≤ A) :
     ∃ a : ℝ, 2*A < a ∧ a < 2*A+1 ∧ a^(d-1)*(a-2*A) = A ∧
       (∀ b : ℝ, 0 < b → b^(d-1)*(b-2*A) = A → b = a) ∧
       Pisot a ∧ definingPoly a = sparsePoly d A ∧ (definingPoly a).natDegree = d ∧
       DominantPair a ∧
-      {j : ℕ | 1 ≤ j ∧ 1 < ⌊a ^ (3 ^ j : ℕ)⌋₊ ∧
-        ¬ Nat.Prime ⌊a ^ (3 ^ j : ℕ)⌋₊ ∧ 2 ∣ ⌊a ^ (3 ^ j : ℕ)⌋₊}.Infinite ∧
-      (∀ j, 1 - traceAt a j % 2 = 1) ∧ tau a = 0 ∧
-      ∀ p : ℕ, p.Prime → p ∣ A → ∀ j : ℕ, ¬ (p:ℤ) ∣ traceAt a j - (1 - traceAt a j % 2) :=
-  sparse_family d A hd hp h6
+      {j : ℕ | 1 ≤ j ∧ 1 < ⌊a ^ (3 ^ j : ℕ)⌋₊ ∧ ¬ Nat.Prime ⌊a ^ (3 ^ j : ℕ)⌋₊}.Infinite ∧
+      (∀ j : ℕ, (A:ℤ)^(3^j/d) ∣ traceAt a j) ∧
+      (∀ N : ℕ, (∃ j ≥ N, A^(3^j/d) ∣ ⌊a ^ (3 ^ j : ℕ)⌋₊) ∧
+        ∃ j ≥ N, A^(3^j/d) ∣ ⌊a ^ (3 ^ j : ℕ)⌋₊ + 1) ∧
+      (3 ∣ A → tau a = 0) ∧
+      (2 ∣ A →
+        {j : ℕ | 1 ≤ j ∧ 1 < ⌊a ^ (3 ^ j : ℕ)⌋₊ ∧
+          ¬ Nat.Prime ⌊a ^ (3 ^ j : ℕ)⌋₊ ∧ 2 ∣ ⌊a ^ (3 ^ j : ℕ)⌋₊}.Infinite ∧
+        (∀ j, 1 - traceAt a j % 2 = 1) ∧
+        ∀ p : ℕ, p.Prime → p ∣ A → ∀ j : ℕ, ¬ (p:ℤ) ∣ traceAt a j - (1 - traceAt a j % 2)) :=
+  sparse_family d A hd hA
