@@ -1,0 +1,73 @@
+version: v0.4
+project:
+  name: Composite integer parts of Pisot powers with dominant nonreal conjugates
+  description: Suppose a Pisot number has a nonreal conjugate of maximal modulus among its other conjugates.
+    The integer parts at exponents three to the j are composite infinitely often. If the minimal polynomial
+    reduces to a pure power modulo an integer A at least two, two residues modulo a growing power
+    of A occur infinitely often.
+  authors:
+  - Yuri Odagiri
+  responsible_maintainers:
+  - Yuri Odagiri
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11A51
+  - 11B50
+  - 11R06
+sources:
+- title: Composite integer parts of Pisot powers with dominant nonreal conjugates
+  authors:
+  - YURI ODAGIRI
+  type: paper
+  id: https://doi.org/10.5281/zenodo.25584564
+  relationship: formalizes
+  location: Theorem 1.1, Theorem 1.2, also allowing trivial modulus A=1 in the divisibility statement
+  note: Preprint developed alongside the Lean proof. The paper describes the respective contributions
+    of the author and AI systems.
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    models:
+    - GPT-6
+    tool_setup: Lean 4.35.0 with mathlib and Lake.
+  notes: Yuri Odagiri directed the research. OpenAI Codex developed the Lean proofs and assisted with
+    the mathematics and the English manuscript. The author checked and understood part of the work.
+    See the paper for details of the research process and additional AI contributions.
+review:
+  status: agent-reviewed
+  notes: AI-assisted review of the manuscript and its correspondence with Lean. No independent human
+    review is asserted.
+alignment:
+  statements:
+  - source: Theorem 1.1
+    lean: PisotFloors.pisot_composite
+    module: PisotFloors.Main
+    status: proved
+  - source: Theorem 1.2, also allowing trivial modulus A=1 in the divisibility statement
+    lean: PisotFloors.growing_moduli
+    module: PisotReview.Solution
+    status: proved
+status:
+  scope: The selected comparison covers the statements listed below. Deliberate placeholders are confined
+    to separate Challenge specifications.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &id001
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: PisotFloors.pisot_composite
+    file: PisotFloors/Main.lean
+    comparator_config: comparator.json
+    sorry_count: 0
+    axioms: *id001
+  - declaration: PisotFloors.growing_moduli
+    file: PisotReview/Solution.lean
+    comparator_config: comparator.json
+    sorry_count: 0
+    axioms: *id001

@@ -94,3 +94,7 @@ The [earlier replay record](checks/replay.txt) documents the original comparison
 ## Provenance
 
 OpenAI Codex (GPT-6) developed this formalization from a supplied research proposal. The proof uses a finite congruence and an elementary estimate for the triple-angle recurrence. No independent human review or claim of priority is implied.
+
+## Publication and license
+
+The [paper](https://doi.org/10.5281/zenodo.25584564) and its TeX source are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original code in this repository is licensed under [Apache-2.0](LICENSE). Dependencies retain their own licenses.
