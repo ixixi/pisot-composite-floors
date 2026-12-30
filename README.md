@@ -30,9 +30,9 @@ Under the dominance hypothesis of Theorem 1.1, the residues $0$ and $-1$ modulo 
 
 ## Composite floors on an arithmetic progression
 
-**Theorem 4.1** ([`pisot_progression_criterion`](PisotFloors/Criterion.lean)). Let $a$ be any Pisot number. Set $c_j=1-(t_j\bmod 2)$. Then $t_j-c_j$ is the odd member of $\{t_j,t_j-1\}$. The limit $\tau=\lim_j t_j$ exists in the 3-adic integers and depends only on the minimal polynomial modulo 3.
+**Theorem 4.1** ([`pisot_progression_criterion`](PisotFloors/Criterion.lean)). Let $a$ be any Pisot number. Set $c_j=1-(t_j\bmod 2)$. Then $t_j-c_j$ is the odd member of $\lbrace t_j,t_j-1\rbrace$. The limit $\tau=\lim_j t_j$ exists in the 3-adic integers and depends only on the minimal polynomial modulo 3.
 
-A **composite progression** has $F_{j+Lr}$ composite for all sufficiently large $r$, with fixed positive integers $j,L$. If no such progression exists, there are fixed $h\in\{0,1\}$ and $e\in\{-1,1\}$ such that
+A **composite progression** has $F_{j+Lr}$ composite for all sufficiently large $r$, with fixed positive integers $j,L$. If no such progression exists, there are fixed $h\in\lbrace 0,1\rbrace$ and $e\in\lbrace -1,1\rbrace$ such that
 
 $$
 c_j=h\quad\text{for all sufficiently large }j,\qquad \tau=h+e.
@@ -40,7 +40,7 @@ $$
 
 If the floors are eventually prime, then $F_j=t_j-h$ eventually. The distinction between this correction and the parity choice matters when the floor is even.
 
-**Corollary 4.2** gives two sufficient conditions for a composite progression. The first is $t_1\bmod 9\in\{3,4,5,6,7\}$. The second applies when a unique real proper conjugate $b$ dominates all the others. It requires $\tau-\mathbf 1_{b>0}\notin\{-1,1\}$. The declarations are `Pisot.progression_mod_nine` and `Pisot.progression_real`.
+**Corollary 4.2** gives two sufficient conditions for a composite progression. The first is $t_1\bmod 9\in\lbrace 3,4,5,6,7\rbrace$. The second applies when a unique real proper conjugate $b$ dominates all the others. It requires $\tau-\mathbf 1_{b>0}\notin\lbrace -1,1\rbrace$. The declarations are `Pisot.progression_mod_nine` and `Pisot.progression_real`.
 
 ## Applications
 
