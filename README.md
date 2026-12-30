@@ -2,28 +2,35 @@
 
 [Preprint (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex)
 
-## Infinitely many composite floors
+## Can the integer parts stay prime under repeated cubing?
 
-**Theorem 1.1** ([Lean statement and proof](PisotFloors/Main.lean)). Let $a>1$ be a real algebraic integer. Suppose that all its other conjugates over $\mathbb Q$ have modulus less than one, and that some nonreal conjugate attains the largest modulus among them. Then
+Start with the positive root $a$ of $X^d-2AX^{d-1}-A$, where $d\ge 3$ and $A\ge 2$ are integers. Cube $a$ repeatedly, keeping the full value at each step. After $j$ cubings, compare the floor with a growing power of $A$.
 
 $$
-\left\{j\ge1 : \left\lfloor a^{3^j}\right\rfloor \text{ is composite}\right\}
-\quad\text{is infinite.}
+F_j=\lfloor a^{3^j}\rfloor,\qquad M_j=A^{\lfloor 3^j/d\rfloor}.
 $$
 
-A composite integer is greater than one and is not prime. The assumption singles out the largest modulus among **proper** conjugates. Smaller real conjugates are allowed. The conclusion gives no density or arithmetic progression of indices.
+For all sufficiently large $j$, either $F_j$ or $F_j+1$ is divisible by $M_j$. **Each possibility occurs infinitely often.** The first possibility alone gives infinitely many composite floors, since $M_j$ itself is eventually composite. See [Corollary 5.1, p. 6](paper/main.pdf#page=6).
+
+## Why the sign of the trace error matters
+
+A **Pisot number** $a$ is a real algebraic integer greater than one whose other conjugates over $\mathbb{Q}$ all have modulus less than one. Call these other conjugates *proper*. For any Pisot number, the integer trace $t_j=\sum_x x^{3^j}$, summed over all conjugates including $a$, satisfies $t_j-a^{3^j}\to 0$. Eventually the floor is either $t_j$ or $t_j-1$.
+
+[Theorem 1.1, p. 1](paper/main.pdf#page=1) ([Lean proof](PisotFloors/Main.lean)). If some nonreal conjugate has largest modulus among the proper conjugates, then $F_j$ is composite for infinitely many positive integers $j$. Smaller real conjugates are allowed. The theorem gives no density or arithmetic progression of indices.
+
+If all sufficiently late floors were prime, a congruence argument modulo $9$ would force $t_j-F_j$ to stabilize. Yet the dominant pair makes the trace error change sign infinitely often. In higher degree, the smaller conjugates might mask a sign change of the leading pair. [Sections 2–3](paper/main.pdf#page=2) use the triple-angle recurrence to find oscillations large enough to determine the sign of the full error.
 
 [Lavi, Theorem 1.3](https://hexagonmath.org/pdf/2611.01289v1#page=2) proves the case of a cubic Pisot number with a nonreal pair. The theorem here has no degree bound. The totally real case of [Saito, Problem 1.1](https://arxiv.org/pdf/2504.14968v1#page=1) lies outside its hypotheses.
 
 ## Two residues with growing modulus
 
-**Theorem 1.2** ([proofs](PisotFloors/Family.lean)). Suppose the minimal polynomial of a Pisot number $a$ has the form $X^d-A R(X)$ for $A\ge 2$ an integer and $R\in\mathbb Z[X]$. Set $M_j=A^{\lfloor 3^j/d\rfloor}$. Every trace $t_j$ is divisible by $M_j$. Indeed, each conjugate $x$ satisfies $x^d=A R(x)$, so $t_j/M_j$ is a rational algebraic integer.
+[Theorem 1.2, p. 2](paper/main.pdf#page=2) ([Lean proofs](PisotFloors/Family.lean)). Suppose a Pisot number $a$ of degree $d$ has minimal polynomial $X^d-A R(X)$ with $A\ge 2$ an integer and $R\in\mathbb{Z}[X]$. Then $M_j\mid t_j$ for every $j\ge0$. Indeed, each conjugate $x$ satisfies $x^d=A R(x)$, so $t_j/M_j$ is a rational algebraic integer.
 
-Under the dominance hypothesis of Theorem 1.1, both $F_j\equiv0\pmod{M_j}$ and $F_j\equiv-1\pmod{M_j}$ occur infinitely often. Together these two classes contain all sufficiently late floors. The declarations `Pisot.power_dvd_trace`, `Pisot.trace_choices` and `Pisot.power_choices` prove divisibility, oscillation and the resulting congruences.
+Under the dominance hypothesis of Theorem 1.1, the residues $0$ and $-1$ modulo $M_j$ exhaust all sufficiently late floors and each recurs infinitely often. The declarations `Pisot.power_dvd_trace`, `Pisot.trace_choices` and `Pisot.power_choices` prove divisibility, oscillation and the resulting congruences.
 
 ## Composite floors on an arithmetic progression
 
-**Theorem 4.1** ([`pisot_progression_criterion`](PisotFloors/Criterion.lean)). Let $a$ be any Pisot number. Write $F_j=\lfloor a^{3^j}\rfloor$, let $t_j$ be the sum of $x^{3^j}$ over all conjugates $x$ including $a$, and set $c_j=1-(t_j\bmod 2)$. Then $t_j-c_j$ is the odd member of $\{t_j,t_j-1\}$. The limit $\tau=\lim_j t_j$ exists in the 3-adic integers and depends only on the minimal polynomial modulo 3.
+**Theorem 4.1** ([`pisot_progression_criterion`](PisotFloors/Criterion.lean)). Let $a$ be any Pisot number. Set $c_j=1-(t_j\bmod 2)$. Then $t_j-c_j$ is the odd member of $\{t_j,t_j-1\}$. The limit $\tau=\lim_j t_j$ exists in the 3-adic integers and depends only on the minimal polynomial modulo 3.
 
 A **composite progression** has $F_{j+Lr}$ composite for all sufficiently large $r$, with fixed positive integers $j,L$. If no such progression exists, there are fixed $h\in\{0,1\}$ and $e\in\{-1,1\}$ such that
 
