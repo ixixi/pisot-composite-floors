@@ -2,6 +2,8 @@
 
 [Preprint (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex)
 
+**Lean 4 formalization.** Every theorem, lemma and corollary in this paper has a Lean proof. This includes both progression tests and Corollary 5.1 for all $A\ge 1$. The proofs assume no unproved external theorem. Their transitive axiom dependencies are limited to `propext`, `Classical.choice` and `Quot.sound`. The [audit of 56 declarations](checks/Verify.lean) also covers the four worked examples.
+
 ## Can the integer parts stay prime under repeated cubing?
 
 Start with the positive root $a$ of $X^d-2AX^{d-1}-A$, where $d\ge 3$ and $A\ge 2$ are integers. Cube $a$ repeatedly, keeping the full value at each step. After $j$ cubings, compare the floor with a growing power of $A$.
@@ -11,8 +13,6 @@ F_j=\lfloor a^{3^j}\rfloor,\qquad M_j=A^{\lfloor 3^j/d\rfloor}.
 $$
 
 For all sufficiently large $j$, either $F_j$ or $F_j+1$ is divisible by $M_j$. **Each possibility occurs infinitely often.** The first possibility alone gives infinitely many composite floors, since $M_j$ itself is eventually composite. See [Corollary 5.1, p. 6](paper/main.pdf#page=6).
-
-**Lean 4 formalization.** Every theorem, lemma and corollary in this paper has a Lean proof. This includes both progression tests and Corollary 5.1 for all $A\ge 1$. The proofs assume no unproved external theorem. Their transitive axiom dependencies are limited to `propext`, `Classical.choice` and `Quot.sound`. The [audit of 56 declarations](checks/Verify.lean) also covers the four worked examples.
 
 ## Why the sign of the trace error matters
 
