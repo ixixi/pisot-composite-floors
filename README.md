@@ -12,6 +12,8 @@ $$
 
 For all sufficiently large $j$, either $F_j$ or $F_j+1$ is divisible by $M_j$. **Each possibility occurs infinitely often.** The first possibility alone gives infinitely many composite floors, since $M_j$ itself is eventually composite. See [Corollary 5.1, p. 6](paper/main.pdf#page=6).
 
+**Lean 4 formalization.** Every theorem, lemma and corollary in this paper has a Lean proof. This includes both progression tests and Corollary 5.1 for all $A\ge 1$. The proofs assume no unproved external theorem. Their transitive axiom dependencies are limited to `propext`, `Classical.choice` and `Quot.sound`. The [audit of 56 declarations](checks/Verify.lean) also covers the four worked examples.
+
 ## Why the sign of the trace error matters
 
 A **Pisot number** $a$ is a real algebraic integer greater than one whose other conjugates over $\mathbb{Q}$ all have modulus less than one. Call these other conjugates *proper*. For any Pisot number, the integer trace $t_j=\sum_x x^{3^j}$, summed over all conjugates including $a$, satisfies $t_j-a^{3^j}\to 0$. Eventually the floor is either $t_j$ or $t_j-1$.
@@ -27,8 +29,6 @@ If all sufficiently late floors were prime, a congruence argument modulo $9$ wou
 [Theorem 1.2, p. 2](paper/main.pdf#page=2) ([Lean proofs](PisotFloors/Family.lean)). Suppose a Pisot number $a$ of degree $d$ has minimal polynomial $X^d-A R(X)$ with $A\ge 2$ an integer and $R\in\mathbb{Z}[X]$. Then $M_j\mid t_j$ for every $j\ge0$. Indeed, each conjugate $x$ satisfies $x^d=A R(x)$, so $t_j/M_j$ is a rational algebraic integer.
 
 Under the dominance hypothesis of Theorem 1.1, the residues $0$ and $-1$ modulo $M_j$ exhaust all sufficiently late floors and each recurs infinitely often. The declarations `Pisot.power_dvd_trace`, `Pisot.trace_choices` and `Pisot.power_choices` prove divisibility, oscillation and the resulting congruences.
-
-The Lean 4 proofs of Theorems 1.1, 1.2 and 4.1 assume no unproved external theorem. The [audit of 56 declarations](checks/Verify.lean) reports no axioms beyond the standard three, `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Composite floors on an arithmetic progression
 
@@ -65,11 +65,11 @@ The declaration for Theorem 1.1 is `PisotFloors.pisot_composite`. Its only assum
 | File | Step |
 |---|---|
 | [TraceFloor](PisotFloors/TraceFloor.lean) | An integer trace within one of the power leaves two possible floors. Only one is odd. |
-| [TraceModNine](PisotFloors/TraceModNine.lean) | An identity for two successive cubings gives a constant trace modulo 9 from the first step. |
-| [Reduction](PisotFloors/Reduction.lean) and [Period](PisotFloors/Period.lean) | Reduce at a prime of the splitting field and synchronize the exponents for two moduli. |
-| [Trace](PisotFloors/Trace.lean) and [CompositeOften](PisotFloors/CompositeOften.lean) | Eventual prime floors must be congruent to $\pm1$ modulo 9. This forces the same correction at every late step. |
-| [Conjugates](PisotFloors/Conjugates.lean) | A Galois automorphism and the integer norm separate each nonreal conjugate pair in modulus from all other conjugates. |
-| [Dynamics](PisotFloors/Dynamics.lean) and [Dominance](PisotFloors/Dominance.lean) | Under cubing, the normalized real parts exceed $1/16$ and fall below $-1/16$ arbitrarily late. This suffices for both signs of the full trace error. |
+| Lemma 2.1 · [TraceModNine](PisotFloors/TraceModNine.lean) | An identity for two successive cubings gives a constant trace modulo 9 from the first step. |
+| Lemma 2.2 · [Reduction](PisotFloors/Reduction.lean), [Period](PisotFloors/Period.lean) and [Progressions](PisotFloors/Progressions.lean) | Reduce at a prime of the splitting field and synchronize the exponents for two moduli along an arithmetic progression. |
+| Lemma 2.3 · [Trace](PisotFloors/Trace.lean), [CompositeOften](PisotFloors/CompositeOften.lean) and [Criterion](PisotFloors/Criterion.lean) | Eventual prime floors must be congruent to $\pm1$ modulo 9. This forces the same correction at every late step. |
+| Lemma 3.1 · [Conjugates](PisotFloors/Conjugates.lean) | A Galois automorphism and the integer norm separate each nonreal conjugate pair in modulus from all other conjugates. |
+| Lemma 3.2 · [Dynamics](PisotFloors/Dynamics.lean) and [Dominance](PisotFloors/Dominance.lean) | Under cubing, the normalized real parts exceed $1/16$ and fall below $-1/16$ arbitrarily late. This suffices for both signs of the full trace error. |
 | [Orbit](PisotFloors/Orbit.lean) and [Main](PisotFloors/Main.lean) | Identify the splitting field roots in the complex plane, prove that the integer trace equals the exact sum and deduce Theorem 1.1. |
 | [CubeLift](PisotFloors/CubeLift.lean), [PadicTrace](PisotFloors/PadicTrace.lean) and [TraceModel](PisotFloors/TraceModel.lean) | Cubing the roots gains one power of 3 in a coefficient congruence. Root multisets allow lifts with repeated roots. |
 | [Progressions](PisotFloors/Progressions.lean) and [Criterion](PisotFloors/Criterion.lean) | Simultaneous returns modulo 2 and a prime divisor of the odd candidate yield Theorem 4.1 and both tests. |
