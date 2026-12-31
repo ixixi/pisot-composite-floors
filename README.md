@@ -28,6 +28,8 @@ If all sufficiently late floors were prime, a congruence argument modulo $9$ wou
 
 Under the dominance hypothesis of Theorem 1.1, the residues $0$ and $-1$ modulo $M_j$ exhaust all sufficiently late floors and each recurs infinitely often. The declarations `Pisot.power_dvd_trace`, `Pisot.trace_choices` and `Pisot.power_choices` prove divisibility, oscillation and the resulting congruences.
 
+The Lean 4 proofs of Theorems 1.1, 1.2 and 4.1 assume no unproved external theorem. The [audit of 56 declarations](checks/Verify.lean) reports no axioms beyond the standard three, `propext`, `Classical.choice` and `Quot.sound`.
+
 ## Composite floors on an arithmetic progression
 
 **Theorem 4.1** ([`pisot_progression_criterion`](PisotFloors/Criterion.lean)). Let $a$ be any Pisot number. Set $c_j=1-(t_j\bmod 2)$. Then $t_j-c_j$ is the odd member of $\lbrace t_j,t_j-1\rbrace$. The limit $\tau=\lim_j t_j$ exists in the 3-adic integers and depends only on the minimal polynomial modulo 3.
@@ -85,7 +87,7 @@ lake env lean checks/Verify.lean > audit.txt
 diff -u checks/axioms.txt audit.txt
 ```
 
-The expected diff is empty. [Verify.lean](checks/Verify.lean) also checks the expanded conclusions of Theorem 4.1 and Corollaries 4.2 and 5.1. All 56 audited declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The library and its default build contain no proof placeholders.
+The expected diff is empty. [Verify.lean](checks/Verify.lean) also checks the expanded conclusions of Theorem 4.1 and Corollaries 4.2 and 5.1. The library and its default build contain no proof placeholders.
 
 The [Comparator configuration](comparator.json) checks `PisotFloors.pisot_composite` (Theorem 1.1) and `PisotFloors.growing_moduli` (the two recurring residues in Theorem 1.2). The separate [statements](PisotReview/Challenge.lean) import only mathlib and have two intentional proof placeholders. The [solution](PisotReview/Solution.lean) never imports the statement file. The divisibility of the trace in Theorem 1.2 is proved separately by [`Pisot.power_dvd_trace`](PisotFloors/Family.lean) without the dominance hypothesis.
 
